@@ -81,3 +81,28 @@ footer{color:var(--muted);font-size:12px;margin-top:48px}
 
 .demo-bar { background: #F6E7C8; color: #5A3E0A; font-size: 13px; text-align: center; padding: 7px 16px; border-bottom: 1px solid #E5CF9F; }
 .demo-bar a { color: #5A3E0A; }
+
+/* amend form */
+.amend-part{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:6px 22px 8px;margin-top:16px}
+.amend-head{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 0 10px;border-bottom:1px solid var(--rule)}
+.amend-head h3{margin:2px 0 0;font-family:"Crimson Text",Georgia,serif;font-size:21px}
+.amend-row{display:grid;grid-template-columns:56px 1fr 210px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid #E6DFCD}
+.amend-row:last-child{border-bottom:none}
+.amend-row .n{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--red)}
+.amend-row .sentence{margin-top:4px;color:#3a3f55;line-height:2}
+.amend-row.changed{background:linear-gradient(90deg,#FBF1D9,transparent 70%);margin:0 -22px;padding-left:22px;padding-right:22px}
+input.fld{display:inline-block;width:auto;border:none;border-bottom:2px solid #C9BFA8;border-radius:0;background:transparent;
+  padding:0 4px;margin:0 3px;font:600 15px "SF Mono",Menlo,monospace;color:var(--ink);text-align:center}
+input.fld:focus{outline:none;border-bottom-color:var(--ink);background:#fff}
+input.fld.list{width:100%;margin:0;text-align:left;font:500 14px Inter,-apple-system,sans-serif}
+input.fld.changed{border-bottom-color:#B07A12;background:#FFF6DE}
+.amend-row select{padding:8px 10px;font-size:13.5px}
+.amend-row select.changed{border-color:#B07A12;background:#FFF6DE}
+.amend-row .locked{font-size:13px;color:var(--ink);font-weight:600}
+.amend-row .locked small{font-weight:400;color:#7a7f8f}
+.amend-bar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;
+  padding:12px 16px;background:rgba(251,248,241,.96);border:1px solid var(--rule);border-radius:12px;backdrop-filter:blur(4px)}
+.btn[disabled]{opacity:.45;cursor:default}
+details.advanced{margin-top:22px}
+details.advanced summary{cursor:pointer;color:#3a3f55;font-weight:600}
+@media (max-width:720px){.amend-row{grid-template-columns:44px 1fr}.amend-row .act{grid-column:2}}

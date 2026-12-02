@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..core.covenants import Covenant
+import re
+
+from ..core.covenants import EDITABLE, RULES, Covenant
 
 
 def describe_covenant(c: Covenant) -> str:
@@ -123,3 +125,101 @@ def dashboard(gw, owner) -> dict:
             "risk_cap": cap, "risk_ceiling": f"{ceiling:g}", "pending": gw.pending(), "recent": recent,
             "card_last4": getattr(gw.card, "last4", "----"),
             "greeting": "morning" if h < 12 else ("afternoon" if h < 19 else "evening")}
+
+
+# ---------------------------------------------------------------- the amend form
+# One plain-English sentence per rule; {key} marks an editable field. {cur} and {ex} are filled in.
+SENTENCES = {
+    "currency": "Pay only in {currency}",
+    "max_per_purchase": "At most {limit} {cur} for any single purchase",
+    "monthly_budget": "At most {limit} {cur} in total per calendar month",
+    "allowed_categories": "Only these categories: {categories}",
+    "new_payee": "The first payment to anyone new",
+    "changed_bank_details": "A payee whose bank account has changed",
+    "pressure_words": "Messages that use pressure words: {words}",
+    "universe": "Only stocks on the approved list ({n} symbols)",
+    "no_short_selling": "No short selling",
+    "max_position_pct": "At most {limit} % of NAV in any one stock{ex}",
+    "max_sector_pct": "At most {limit} % of NAV in any one sector{ex}",
+    "max_gross_pct": "Gross exposure at most {limit} % of NAV",
+    "risk_scaled_gross": "Gross exposure at most {ceiling} % of NAV; the risk model may lower it in turbulent markets, never below {floor} %",
+    "daily_loss_halt": "After a {limit} % loss in one day, only risk-reducing orders",
+    "drawdown_freeze": "Freeze all trading at a {limit} % drawdown from the peak",
+    "approval_above": "Orders above $ {limit}",
+    "max_orders_per_hour": "At most {limit} orders per hour",
+}
+LIST_PARAMS = {"categories", "words"}
+
+
+def _field(c: Covenant, key: str) -> dict:
+    v = c.params.get(key)
+    if key in LIST_PARAMS:
+        return {"key": key, "kind": "list", "value": ", ".join(v or []), "name": f"p:{c.section}:{key}"}
+    if key == "currency":
+        return {"key": key, "kind": "code", "value": v or "", "name": f"p:{c.section}:{key}"}
+    return {"key": key, "kind": "number", "value": "" if v is None else f"{v:g}", "name": f"p:{c.section}:{key}"}
+
+
+def amend_form(ind) -> list[dict]:
+    """The indenture as editable sentences: per agent, per covenant, text pieces and fields."""
+    parts = []
+    for i, a in enumerate(ind.agents.values()):
+        rows = []
+        for c in a.covenants:
+            ex = c.params.get("exempt")
+            fill = {"cur": a.currency, "n": f"{len(a.universe):,}",
+                    "ex": f" (except {', '.join(ex)})" if ex else ""}
+            pieces = []
+            for chunk in re.split(r"(\{\w+\})", SENTENCES.get(c.rule, c.title)):
+                key = chunk[1:-1] if chunk.startswith("{") else None
+                if key in EDITABLE.get(c.rule, ()):
+                    pieces.append({"field": _field(c, key)})
+                elif key:
+                    pieces.append({"text": fill.get(key, "")})
+                elif chunk:
+                    pieces.append({"text": chunk})
+            rows.append({"section": c.section, "title": c.title, "pieces": pieces, "hard": c.hard,
+                         "action": c.action, "default_action": RULES[c.rule][1]})
+        parts.append({"label": "AB"[i] if i < 2 else str(i + 1), "name": a.name, "kind": a.kind, "rows": rows})
+    return parts
+
+
+def read_amendments(ind, form) -> tuple[dict, list[str]]:
+    """Compare the submitted form with the indenture in force: the changes, and a sentence for each."""
+    changes, said = {}, []
+    for a in ind.agents.values():
+        for c in a.covenants:
+            ch = {}
+            for key in EDITABLE.get(c.rule, ()):
+                raw = (form.get(f"p:{c.section}:{key}") or "").strip()
+                old = c.params.get(key)
+                if key in LIST_PARAMS:
+                    new = [x.strip() for x in raw.split(",") if x.strip()]
+                    if not new:
+                        raise ValueError(f"§{c.section} {c.title}: give at least one entry")
+                elif key == "currency":
+                    new = raw.upper()
+                    if not re.fullmatch(r"[A-Z]{3}", new):
+                        raise ValueError(f"§{c.section} {c.title}: a currency is three letters, like EUR")
+                else:
+                    if not raw and old is None:
+                        continue
+                    try:
+                        new = float(raw.replace(",", ""))
+                    except ValueError:
+                        raise ValueError(f"§{c.section} {c.title}: {raw!r} is not a number") from None
+                    if new < 0:
+                        raise ValueError(f"§{c.section} {c.title}: use a positive number")
+                    new = int(new) if new.is_integer() else new
+                if new != old:
+                    ch[key] = new
+                    fmt = (lambda x: ", ".join(x)) if key in LIST_PARAMS else (lambda x: f"{x:,}" if isinstance(x, (int, float)) else str(x))
+                    said.append(f"§{c.section} {c.title}: {key} {fmt(old) if old is not None else '(none)'} → {fmt(new)}")
+            if not c.hard:
+                act = form.get(f"a:{c.section}")
+                if act in ("hold", "reject") and act != c.action:
+                    ch["action"] = act
+                    said.append(f"§{c.section} {c.title}: on breach {c.action} → {act}")
+            if ch:
+                changes[c.section] = ch
+    return changes, said

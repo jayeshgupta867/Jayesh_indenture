@@ -163,3 +163,60 @@ def _covenant(agent: dict, c: dict, seen: set[str]) -> Covenant:
 def canonical(obj) -> str:
     """Stable JSON used for hashing and fingerprints."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+
+
+# ---------------------------------------------------------------------------- amending
+# Parameters the Owner may change from the web form, per rule (the full document stays editable).
+EDITABLE: dict[str, tuple[str, ...]] = {
+    "currency": ("currency",), "max_per_purchase": ("limit",), "monthly_budget": ("limit",),
+    "allowed_categories": ("categories",), "pressure_words": ("words",),
+    "max_position_pct": ("limit",), "max_sector_pct": ("limit",), "max_gross_pct": ("limit",),
+    "risk_scaled_gross": ("ceiling", "floor"), "daily_loss_halt": ("limit",), "drawdown_freeze": ("limit",),
+    "approval_above": ("limit",), "max_orders_per_hour": ("limit",),
+}
+
+
+def _toml_value(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(int(v)) if float(v).is_integer() else repr(float(v))
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(json.dumps(str(x), ensure_ascii=False) for x in v) + "]"
+    return json.dumps(str(v), ensure_ascii=False)
+
+
+def amend(source: str, changes: dict[str, dict]) -> str:
+    """Return the indenture text with some covenants' parameters or actions changed.
+
+    `changes` maps a section ("2.01") to {param: value, ...} and optionally {"action": "hold"}.
+    Only the lines that change are touched: comments, order and everything else stay as written,
+    so the sealed text still reads like the document the Owner knows. The result must still be
+    sealed (and so parsed and validated) like any other version."""
+    lines = source.split("\n")
+    starts = [i for i, l in enumerate(lines) if l.strip() == "[[agents.covenants]]"]
+    todo = {str(k): dict(v) for k, v in changes.items() if v}
+    for n, start in enumerate(starts):
+        end = next((j for j in range(start + 1, len(lines)) if lines[j].strip().startswith("[")), len(lines))
+        block = range(start + 1, end)
+        sec = next((tomllib.loads(lines[j])["section"] for j in block
+                    if lines[j].strip().startswith("section")), None)
+        if str(sec) not in todo:
+            continue
+        indent = next((lines[j][:len(lines[j]) - len(lines[j].lstrip())] for j in block if lines[j].strip()), "  ")
+        for key, value in todo.pop(str(sec)).items():
+            new = f"{key} = {_toml_value(value)}"
+            hit = next((j for j in block if lines[j].strip().split("=")[0].strip() == key), None)
+            if hit is not None:
+                comment = lines[hit].split("#", 1)[1] if "#" in lines[hit] and '"' not in lines[hit].split("#", 1)[1] \
+                    and not lines[hit].strip().startswith("#") and "[" not in lines[hit] else None
+                lines[hit] = indent + new + (f"   #{comment}" if comment else "")
+            else:
+                last = max((j for j in block if lines[j].strip() and not lines[j].strip().startswith("#")), default=start)
+                lines.insert(last + 1, indent + new)
+                starts[n + 1:] = [s + 1 for s in starts[n + 1:]]
+                end += 1
+                block = range(start + 1, end)
+    if todo:
+        raise IndentureError(f"no covenant with section {', '.join('§' + s for s in todo)}")
+    return "\n".join(lines)

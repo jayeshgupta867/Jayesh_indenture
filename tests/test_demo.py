@@ -138,3 +138,43 @@ def test_shared_demo_account_cannot_add_a_passkey(tmp_path, monkeypatch):
     asyncio.run(call())
     assert out["status"] == 400 and b"switched off" in out["body"]
     assert not Owners(gw.conn).passkeys(DEMO_OWNER)
+
+
+def test_amend_changes_only_the_touched_lines():
+    from pathlib import Path
+    from indenture.core.covenants import amend, parse
+    root = Path(__file__).resolve().parents[1] / "indentures"
+    src = (root / "001.toml").read_text()
+    out = amend(src, {"2.01": {"limit": 200}, "6.01": {"action": "reject"}, "2.03": {"categories": ["groceries"]}})
+    ind = parse(out, base=root)
+    assert ind.agents["assistant"].covenant("2.01").params["limit"] == 200
+    assert ind.agents["assistant"].covenant("2.03").params["categories"] == ["groceries"]
+    assert ind.agents["fund"].covenant("6.01").action == "reject"
+    assert ind.agents["fund"].covenant("6.01").params["exempt"] == ["SPY"]
+    import difflib
+    diff = [l for l in difflib.unified_diff(src.split("\n"), out.split("\n"), lineterm="", n=0)
+            if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+    assert len(diff) == 5, "two lines replaced, one added: comments and layout survive"
+
+
+def test_amend_form_seals_a_new_version(tmp_path, monkeypatch):
+    s = _settings(tmp_path, monkeypatch)
+    gw, owners = build(s)
+    seed_demo(gw, owners, s)
+    c = Client(create_app(gw, owners, s))
+    c.request("POST", "/signin/demo", {"csrf": c.csrf()})
+    page = c.request("GET", "/indenture")["text"]
+    token = re.search(r'name="csrf" value="([^"]+)"', page).group(1)
+    fields = dict(re.findall(r'name="(p:[^"]+)" value="([^"]*)"', page))
+    fields |= {f"a:{sec}": act for sec, act in re.findall(r'name="a:([^"]+)" data-orig="([^"]+)"', page)}
+    # nothing changed: nothing sealed
+    c.request("POST", "/indenture/amend", {"csrf": token, **fields})
+    assert len(gw.indenture_versions()) == 1
+    # a bad number is refused
+    c.request("POST", "/indenture/amend", {"csrf": token, **fields, "p:2.01:limit": "lots"})
+    assert len(gw.indenture_versions()) == 1
+    r = c.request("POST", "/indenture/amend", {"csrf": token, **fields, "p:2.01:limit": "200", "a:6.01": "reject"})
+    assert r["status"] == 303 and len(gw.indenture_versions()) == 2
+    assert gw.indenture.agents["assistant"].covenant("2.01").params["limit"] == 200
+    assert gw.indenture.agents["fund"].covenant("6.01").action == "reject"
+    assert gw.verify_ledger()["ok"]

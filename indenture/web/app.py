@@ -26,6 +26,7 @@ from starlette.templating import Jinja2Templates
 
 from ..auth import webauthn as wa
 from ..auth.owners import Owners
+from ..core.covenants import amend as amend_text
 from ..core.models import OrderRequest, PaymentRequest
 from ..factory import DEMO_NAME, DEMO_OWNER
 from ..gateway import Gateway, GatewayError, _what
@@ -315,7 +316,22 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
     async def indenture_page(request: Request):
         versions = gw.indenture_versions()
         return render(request, "indenture.html", nav="indenture", ind=gw.indenture, version=versions[0]["version"],
-                      sealed=versions[0], versions=versions)
+                      sealed=versions[0], versions=versions, form=views.amend_form(gw.indenture))
+
+    @owner_route(sensitive=True)
+    async def amend(request: Request):
+        ind = gw.indenture
+        try:
+            changes, said = views.read_amendments(ind, request.state.form)
+            if not changes:
+                flash(request, "info", "Nothing changed, so nothing was sealed.")
+                return RedirectResponse("/indenture#edit", 303)
+            v = gw.seal(amend_text(ind.source, changes), by=request.state.owner["email"], base=settings.indenture_dir)
+        except Exception as e:  # noqa: BLE001  (a bad number, or the new version fails validation)
+            flash(request, "err", f"Not sealed, nothing changed: {e}")
+            return RedirectResponse("/indenture#edit", 303)
+        flash(request, "ok", f"Version {v} sealed and in force. " + "; ".join(said) + ".")
+        return RedirectResponse("/indenture", 303)
 
     @owner_route(sensitive=True)
     async def seal(request: Request):
@@ -459,6 +475,7 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         Route("/requests/{rid}/approve", approve, methods=["POST"]), Route("/requests/{rid}/decline", decline, methods=["POST"]),
         Route("/requests/{rid}/override", override, methods=["POST"]), Route("/requests/{rid}/retry", retry, methods=["POST"]),
         Route("/indenture", indenture_page), Route("/indenture/seal", seal, methods=["POST"]),
+        Route("/indenture/amend", amend, methods=["POST"]),
         Route("/agents", agents_page), Route("/agents/{aid}/token", issue_token, methods=["POST"]),
         Route("/agents/{aid}/freeze", freeze_agent, methods=["POST"]),
         Route("/agents/{aid}/unfreeze", unfreeze_agent, methods=["POST"]),

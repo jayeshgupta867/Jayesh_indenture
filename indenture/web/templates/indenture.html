@@ -11,11 +11,55 @@
     {% for c in a.covenants %}<div class="art"><div class="n">§{{ c.section }}</div><div><b>{{ c.title }}</b>{% if c.hard %}<span class="hard">HARD</span>{% endif %} <span class="muted">· {{ describe(c) }} · on breach: {{ 'reject' if c.action=='reject' else 'hold for the Owner' }}</span></div></div>{% endfor %}
   {% endfor %}
 </div>
-<h2 id="edit">Amend and re-seal</h2>
-<p class="muted">Edit the text below and seal it as version {{ version + 1 }}. A typo or unknown rule is refused and nothing changes. Sealing needs your passkey if you have one.</p>
+<h2 id="edit">Amend the terms</h2>
+<p class="muted">Change a limit or what happens on a breach, then seal it as version {{ version + 1 }}. The current version stays in force until you seal, and every version is kept below. Sealing asks for your passkey if you have one.</p>
+<form method="post" action="/indenture/amend" data-stepup id="amend">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% for part in form %}
+<div class="amend-part">
+  <div class="amend-head"><div><span class="label">Part {{ part.label }}</span><h3>{{ part.name }}</h3></div><span class="label">When it happens</span></div>
+  {% for r in part.rows %}
+  <div class="amend-row">
+    <div class="n">§{{ r.section }}</div>
+    <div class="what"><b>{{ r.title }}</b>{% if r.hard %}<span class="hard">HARD</span>{% endif %}
+      <div class="sentence">{% for x in r.pieces %}{% if x.text %}{{ x.text }}{% else %}{% set f = x.field %}<input class="fld {{ f.kind }}" name="{{ f.name }}" value="{{ f.value }}" data-orig="{{ f.value }}" {% if f.kind=='number' %}inputmode="decimal" size="{{ [f.value|length, 3]|max + 1 }}"{% elif f.kind=='code' %}maxlength="3" size="4"{% endif %} aria-label="{{ r.title }} {{ f.key }}" autocomplete="off" spellcheck="false">{% endif %}{% endfor %}</div>
+    </div>
+    <div class="act">{% if r.hard %}<span class="locked">Always {{ "rejected" if r.action == "reject" else "held" }}<br><small>hard limit: no override</small></span>
+      {% else %}<select name="a:{{ r.section }}" data-orig="{{ r.action }}" aria-label="{{ r.title }}: on breach">
+        <option value="hold" {{ 'selected' if r.action=='hold' }}>Hold for my approval</option>
+        <option value="reject" {{ 'selected' if r.action=='reject' }}>Reject</option></select>{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+<div class="amend-bar"><span id="amend-count" class="muted">No changes yet.</span>
+  <span class="row" style="gap:8px"><button type="reset" class="btn" id="amend-reset" disabled>Undo changes</button>
+  <button class="btn pri" id="amend-seal" disabled>Seal version {{ version + 1 }}</button></span></div>
+</form>
+<details class="advanced"><summary>Edit the full document instead (advanced)</summary>
+<p class="muted">The sealed text itself. Use this to add or remove a covenant, rename one or change the exemptions. A typo or unknown rule is refused and nothing changes.</p>
 <form method="post" action="/indenture/seal" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}">
 <textarea name="text" spellcheck="false">{{ ind.source }}</textarea>
-<button class="btn pri" style="margin-top:10px">Seal version {{ version + 1 }}</button></form>
+<button class="btn" style="margin-top:10px">Seal the edited document as version {{ version + 1 }}</button></form>
+</details>
+<script>
+(() => {
+  const f = document.getElementById('amend'); if (!f) return;
+  const els = [...f.querySelectorAll('[data-orig]')], count = document.getElementById('amend-count'),
+        seal = document.getElementById('amend-seal'), reset = document.getElementById('amend-reset');
+  const norm = v => v.trim().replace(/\s*,\s*/g, ', ').replace(/,$/, '');
+  const update = () => {
+    let n = 0;
+    els.forEach(e => { const ch = norm(e.value) !== norm(e.dataset.orig); e.classList.toggle('changed', ch);
+      e.closest('.amend-row').classList.toggle('changed', !!e.closest('.amend-row').querySelector('.changed')); n += ch; });
+    count.textContent = n ? `${n} change${n > 1 ? 's' : ''}, not sealed yet.` : 'No changes yet.';
+    seal.disabled = reset.disabled = !n;
+  };
+  f.addEventListener('input', update); f.addEventListener('change', update);
+  f.addEventListener('reset', () => setTimeout(update));
+  els.filter(e => e.classList.contains('number')).forEach(e => e.addEventListener('input', () => e.size = Math.max(e.value.length, 3) + 1));
+})();
+</script>
 <h2>Versions</h2>
 <div class="card white" style="padding:6px 14px"><table><tr><th>Version</th><th>Sealed</th><th>By</th><th>Digest</th></tr>
 {% for v in versions %}<tr><td>{{ v.version }}</td><td>{{ v.sealed_at }}</td><td>{{ v.sealed_by }}</td><td class="hash">{{ v.digest[:24] }}</td></tr>{% endfor %}</table></div>
