@@ -88,6 +88,7 @@ def test_enter_demo_signs_in_as_the_shared_owner(tmp_path, monkeypatch):
     assert r["status"] == 303 and r["location"] == "/"
     home = c.request("GET", "/")
     assert home["status"] == 200 and "Public demo" in home["text"]
+    assert "Wolf of Gran Vía" in home["text"]
 
 
 def test_demo_button_needs_csrf_and_is_off_outside_demo_mode(tmp_path, monkeypatch):

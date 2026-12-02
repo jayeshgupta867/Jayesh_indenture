@@ -14,6 +14,7 @@ from .payments.simcard import SimCard
 from .risk import RiskFeed
 
 DEMO_OWNER = "demo@indenture.example"
+DEMO_NAME = "Wolf of Gran Vía"
 FALLBACK_PRICES = {"AAPL": 278.0, "MSFT": 492.0, "NVDA": 177.0, "JPM": 315.0, "SPY": 676.0}
 
 
@@ -59,9 +60,9 @@ def seed_demo(gw: Gateway, owners: Owners, settings: Settings) -> bool:
     """Public demo: on an empty database, set up the shared demo Owner and replay the demo scenario.
     Returns True if it seeded (False if the database already had an indenture)."""
     if gw.indenture_versions():
-        owners.ensure(DEMO_OWNER, "Demo visitor")
+        owners.ensure(DEMO_OWNER, DEMO_NAME)
         return False
-    setup(gw, owners, settings, DEMO_OWNER, "Demo visitor")
+    setup(gw, owners, settings, DEMO_OWNER, DEMO_NAME)
     from examples.demo_scenario import run
     run(gw)
     return True

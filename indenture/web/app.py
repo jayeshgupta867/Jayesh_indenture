@@ -27,7 +27,7 @@ from starlette.templating import Jinja2Templates
 from ..auth import webauthn as wa
 from ..auth.owners import Owners
 from ..core.models import OrderRequest, PaymentRequest
-from ..factory import DEMO_OWNER
+from ..factory import DEMO_NAME, DEMO_OWNER
 from ..gateway import Gateway, GatewayError, _what
 from . import views
 
@@ -123,7 +123,7 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
             await form_checked(request)
         except PermissionError:
             return RedirectResponse("/signin", 303)
-        owners.ensure(DEMO_OWNER, "Demo visitor")
+        owners.ensure(DEMO_OWNER, DEMO_NAME)
         sign_in(request, DEMO_OWNER, "public demo")
         return RedirectResponse("/", 303)
 
