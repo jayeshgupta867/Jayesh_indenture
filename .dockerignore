@@ -1,0 +1,7 @@
+.git
+.github
+var
+**/__pycache__
+.pytest_cache
+*.db
+.env

@@ -27,6 +27,7 @@ from starlette.templating import Jinja2Templates
 from ..auth import webauthn as wa
 from ..auth.owners import Owners
 from ..core.models import OrderRequest, PaymentRequest
+from ..factory import DEMO_OWNER
 from ..gateway import Gateway, GatewayError, _what
 from . import views
 
@@ -55,7 +56,8 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         owner = owner_of(request)
         base = {"request": request, "owner": owner, "csrf": csrf(request),
                 "flashes": request.session.pop("flashes", []), "broker_name": getattr(gw.broker, "name", "none"),
-                "frozen_all": gw.frozen(), "origin": settings.origin}
+                "frozen_all": gw.frozen(), "origin": settings.origin, "demo": settings.demo,
+                "demo_owner": bool(owner) and owner["email"] == DEMO_OWNER}
         if owner:
             base["pending_count"] = len(gw.pending())
             base["needs_stepup"] = bool(owners.passkeys(owner["email"])) and not owners.step_up_ok(
@@ -113,6 +115,17 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         return render(request, "signin.html", has_passkeys=bool(owners.all_credential_ids()),
                       google=bool(settings.google_client_id), dev_link=request.session.pop("dev_link", None),
                       sent=request.query_params.get("sent"))
+
+    async def signin_demo(request: Request):
+        if not settings.demo:
+            return PlainTextResponse("Not found", 404)
+        try:
+            await form_checked(request)
+        except PermissionError:
+            return RedirectResponse("/signin", 303)
+        owners.ensure(DEMO_OWNER, "Demo visitor")
+        sign_in(request, DEMO_OWNER, "public demo")
+        return RedirectResponse("/", 303)
 
     async def signin_email(request: Request):
         try:
@@ -222,6 +235,9 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
     @owner_route
     async def passkey_reg_options(request: Request):
         o = request.state.owner
+        if o["email"] == DEMO_OWNER:
+            return JSONResponse({"error": "Passkeys are switched off on the shared demo account. "
+                                          "Run Indenture locally to try them."}, 400)
         ch = wa.b64u(secrets.token_bytes(32))
         request.session["wa_reg"] = ch
         return JSONResponse(wa.registration_options(settings.rp_id, "Indenture", bytes.fromhex(o["user_id"]),
@@ -431,7 +447,8 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
 
     routes = [
         Route("/signin", signin), Route("/signin/email", signin_email, methods=["POST"]),
-        Route("/signin/link", signin_link), Route("/signout", signout, methods=["POST"]),
+        Route("/signin/link", signin_link), Route("/signin/demo", signin_demo, methods=["POST"]),
+        Route("/signout", signout, methods=["POST"]),
         Route("/auth/passkey/options", passkey_options, methods=["POST"]),
         Route("/auth/passkey/verify", passkey_verify, methods=["POST"]),
         Route("/auth/google", google_start), Route("/auth/google/callback", google_callback),

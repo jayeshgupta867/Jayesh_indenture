@@ -13,6 +13,7 @@ from .gateway import Gateway
 from .payments.simcard import SimCard
 from .risk import RiskFeed
 
+DEMO_OWNER = "demo@indenture.example"
 FALLBACK_PRICES = {"AAPL": 278.0, "MSFT": 492.0, "NVDA": 177.0, "JPM": 315.0, "SPY": 676.0}
 
 
@@ -38,10 +39,32 @@ def build_broker(settings: Settings):
 
 
 def build(settings: Settings) -> tuple[Gateway, Owners]:
-    gw = Gateway(settings.db, broker=build_broker(settings), card=SimCard(), risk=RiskFeed(settings.var / "risk_today.json"),
-                 base=settings.indenture_dir)
+    gw = Gateway(settings.db, broker=build_broker(settings), card=SimCard(),
+                 risk=RiskFeed(settings.risk_file or settings.var / "risk_today.json"), base=settings.indenture_dir)
     gw.card.frozen = gw.frozen()
     return gw, Owners(gw.conn)
+
+
+def setup(gw: Gateway, owners: Owners, settings: Settings, email: str, name: str = "",
+          indenture_file=None) -> list[str]:
+    """First run: seal the indenture (once), add the Owner, issue agent tokens. Returns the token lines."""
+    if not gw.indenture_versions():
+        f = indenture_file or (settings.indenture_dir / "001.toml")
+        gw.seal(open(f).read(), by="init", base=settings.indenture_dir)
+    owners.ensure(email, name)
+    return [f"INDENTURE_TOKEN_{aid.upper()}={gw.register_agent(aid, by='init')}" for aid in gw.indenture.agents]
+
+
+def seed_demo(gw: Gateway, owners: Owners, settings: Settings) -> bool:
+    """Public demo: on an empty database, set up the shared demo Owner and replay the demo scenario.
+    Returns True if it seeded (False if the database already had an indenture)."""
+    if gw.indenture_versions():
+        owners.ensure(DEMO_OWNER, "Demo visitor")
+        return False
+    setup(gw, owners, settings, DEMO_OWNER, "Demo visitor")
+    from examples.demo_scenario import run
+    run(gw)
+    return True
 
 
 def create_app():
@@ -50,4 +73,6 @@ def create_app():
     from .web.app import create_app as web
     settings = load()
     gw, owners = build(settings)
+    if settings.demo:
+        seed_demo(gw, owners, settings)
     return web(gw, owners, settings)

@@ -78,3 +78,6 @@ textarea{font-family:"SF Mono",Menlo,monospace;font-size:13px;line-height:1.5;mi
 pre.code{background:#141a2e;color:#e8e3d6;border-radius:10px;padding:14px 16px;overflow:auto;font-size:12.5px}
 .hash{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:var(--muted)}
 footer{color:var(--muted);font-size:12px;margin-top:48px}
+
+.demo-bar { background: #F6E7C8; color: #5A3E0A; font-size: 13px; text-align: center; padding: 7px 16px; border-bottom: 1px solid #E5CF9F; }
+.demo-bar a { color: #5A3E0A; }

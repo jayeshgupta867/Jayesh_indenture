@@ -1,0 +1,27 @@
+name: daily risk forecast
+# After each US close: refresh market data, run the gradient-boosting volatility model and commit
+# live/risk_today.json. The hosted demo reads that file, so its §4.03 exposure cap follows the market.
+on:
+  schedule:
+    - cron: "37 22 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: risk
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python scripts/update_risk.py --out live/risk_today.json
+      - name: Commit the forecast
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live/risk_today.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily risk forecast $(date -u +%F)"
+          git push

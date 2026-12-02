@@ -1,0 +1,19 @@
+# One-click deploy of the public demo on Render's free plan.
+# Render dashboard → New → Blueprint → pick this repository. Free web services sleep after
+# 15 idle minutes and wake on the next visit (about a minute); the demo then reseeds itself.
+services:
+  - type: web
+    name: indenture
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /v1/health
+    envVars:
+      - key: INDENTURE_PUBLIC_DEMO
+        value: "1"
+      - key: INDENTURE_VAR
+        value: /tmp/indenture
+      - key: INDENTURE_RISK_FILE
+        value: /app/live/risk_today.json
+      - key: INDENTURE_RISK_MAX_AGE_DAYS
+        value: "5"

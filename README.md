@@ -37,6 +37,18 @@ By default the trading agent uses a **simulated broker** priced at the last real
 `data/`. Set `BROKER=alpaca` with `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` for Alpaca paper
 trading (live trading needs `ALPACA_LIVE=1` explicitly). All settings: `indenture/config.py`.
 
+## Hosted demo
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/jayeshgupta867/Jayesh_indenture)
+
+`render.yaml` runs the app on Render's free plan in **public demo mode** (`INDENTURE_PUBLIC_DEMO=1`):
+on start it seals the indenture, replays the demo scenario, and the sign-in page offers
+**Enter the live demo**, a shared sandbox with simulated money (passkeys are off on that shared
+account). Free services sleep after 15 idle minutes, wake on the next visit and reseed themselves.
+A weekday workflow (`.github/workflows/risk.yml`) refreshes the market data after the US close,
+runs the gradient-boosting volatility model and commits `live/risk_today.json`; the demo reads it,
+so its §4.03 exposure cap follows the market.
+
 ## Connecting an agent
 
 ```python
@@ -161,8 +173,10 @@ Every number above is in `results/` (`tables.md`, `test.csv`, `summary.json`, fi
 | `integrations/` | The fund agent behind Indenture (backtest and live) |
 | `research/` | Data, features, forecasting models, backtests, metrics, red team |
 | `scripts/` | The reproducible pipeline above |
+| `live/` | Today's risk forecast for the hosted demo (updated by the daily workflow) |
+| `render.yaml`, `Dockerfile` | Hosting: one-click Render blueprint and the container image |
 | `results/` | Every output used in the manuscript |
-| `tests/` | Unit, integration, passkey, red-team and broker-adapter tests |
+| `tests/` | Unit, integration, passkey, red-team, broker-adapter and demo-mode tests |
 
 ## Limitations
 

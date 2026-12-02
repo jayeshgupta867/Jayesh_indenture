@@ -4,6 +4,14 @@
   <div class="row"><span class="seal s56">I</span><span class="serif" style="font-size:30px;font-weight:600">Indenture</span></div>
   <h1 style="margin-top:28px">Sign in</h1>
   <p class="muted">Control what your AI agents are allowed to spend and trade.</p>
+  {% if demo %}
+  <form method="post" action="/signin/demo" style="margin-top:14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn pri" style="width:100%">Enter the live demo</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin-top:8px">A shared sandbox with simulated money: an AI shopping assistant and an AI fund agent, already running. Approve, decline, override or hit the kill switch. It resets itself when the server restarts.</p>
+  <div class="or">Owner sign-in</div>
+  {% endif %}
   {% if has_passkeys %}<button id="passkey-signin" class="btn pri" style="width:100%;margin-top:14px">Continue with passkey</button>{% endif %}
   {% if google %}<a class="btn" href="/auth/google" style="width:100%;margin-top:10px">Continue with Google</a>{% endif %}
   {% if has_passkeys or google %}<div class="or">or email</div>{% endif %}

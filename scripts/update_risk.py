@@ -2,6 +2,7 @@
 
     python scripts/update_risk.py              # refresh the data from Yahoo, then forecast (needs internet)
     python scripts/update_risk.py --offline    # forecast from the cached data/ as it is
+    python scripts/update_risk.py --out live/risk_today.json   # write somewhere else (the daily workflow does)
 
 Uses the gradient-boosting model, refitted on all labelled history with the same tuning as the
 study, and the k chosen in validation (results/chosen_policy.json). The gateway reads the file
@@ -26,6 +27,7 @@ from research import data, features, models, policy  # noqa: E402
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--out", default=str(ROOT / "var" / "risk_today.json"))
     a = ap.parse_args(argv)
     if not a.offline:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "fetch_data.py"), "--to-today"], check=True)
@@ -42,9 +44,9 @@ def main(argv=None) -> int:
                f"22-day realized vol {np.exp(row['log_rv_22']):.0%}", f"S&P 500 drawdown {row['drawdown_252']:.1%}"]
     out = {"as_of": f"{today:%Y-%m-%d}", "model": "gradient boosting", "forecast_vol": round(fc, 4),
            "target_vol": round(tau, 4), "multiplier": round(m, 4), "horizon_days": features.H, "drivers": drivers}
-    var = ROOT / "var"
-    var.mkdir(exist_ok=True)
-    (var / "risk_today.json").write_text(json.dumps(out, indent=2))
+    dest = Path(a.out)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
     return 0
 

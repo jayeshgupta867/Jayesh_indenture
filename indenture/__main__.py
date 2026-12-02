@@ -14,7 +14,7 @@ import argparse
 import sys
 
 from .config import load
-from .factory import build
+from .factory import build, setup
 
 
 def main(argv=None) -> int:
@@ -38,15 +38,10 @@ def main(argv=None) -> int:
 
     gw, owners = build(s)
     if a.cmd == "init":
-        f = a.indenture or (s.indenture_dir / "001.toml")
-        if not gw.indenture_versions():
-            v = gw.seal(open(f).read(), by="init", base=s.indenture_dir)
-            print(f"Sealed Indenture No. {gw.indenture.number}, version {v}.")
-        owners.ensure(a.email, a.name)
-        lines = []
-        for aid in gw.indenture.agents:
-            tok = gw.register_agent(aid, by="init")
-            lines.append(f"INDENTURE_TOKEN_{aid.upper()}={tok}")
+        new = not gw.indenture_versions()
+        lines = setup(gw, owners, s, a.email, a.name, a.indenture)
+        if new:
+            print(f"Sealed Indenture No. {gw.indenture.number}, version {len(gw.indenture_versions())}.")
         tf = s.var / "agent_tokens.env"
         tf.write_text("\n".join(lines) + "\n"); tf.chmod(0o600)
         print(f"Owner: {a.email}\nAgent tokens written to {tf} (keep them secret).\nNext: python -m indenture serve")
