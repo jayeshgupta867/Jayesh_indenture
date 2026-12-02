@@ -2,6 +2,9 @@
 
 **Scoped, revocable authority for AI agents: what they can spend, trade and pay.**
 
+**Live demo: [indenture-j0un.onrender.com](https://indenture-j0un.onrender.com)**: click *Enter the live demo*
+(simulated money; on the free plan the first visit after a quiet spell takes about a minute to wake up).
+
 AI agents now shop, pay invoices and manage portfolios. Whoever holds the card number or the
 broker keys can move money, and an agent can be wrong, buggy or tricked by a prompt hidden in an
 email. Indenture sits between the agents and the money:
@@ -38,6 +41,8 @@ By default the trading agent uses a **simulated broker** priced at the last real
 trading (live trading needs `ALPACA_LIVE=1` explicitly). All settings: `indenture/config.py`.
 
 ## Hosted demo
+
+Running at **https://indenture-j0un.onrender.com**. To host your own copy:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/jayeshgupta867/Jayesh_indenture)
 
