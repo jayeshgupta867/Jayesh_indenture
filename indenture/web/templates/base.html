@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block title %}Indenture{% endblock %} · Indenture</title>
+<link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body data-stepup="{{ '1' if needs_stepup else '0' }}">
+{% if owner %}
+<div class="top"><div class="wrap">
+  <a class="brand" href="/"><span class="seal s28">I</span>INDENTURE</a>
+  <nav class="nav">
+    <a href="/" class="{{ 'on' if nav=='home' }}">Dashboard</a>
+    <a href="/requests" class="{{ 'on' if nav=='requests' }}">Requests{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>
+    <a href="/indenture" class="{{ 'on' if nav=='indenture' }}">Indenture</a>
+    <a href="/agents" class="{{ 'on' if nav=='agents' }}">Agents</a>
+    <a href="/kill" class="{{ 'on' if nav=='kill' }}">Kill switch</a>
+    <a href="/ledger" class="{{ 'on' if nav=='ledger' }}">Ledger</a>
+    <a href="/security" class="{{ 'on' if nav=='security' }}">Security</a>
+  </nav>
+  <span class="state"><i class="dot {{ 'off' if frozen_all }}"></i>{{ 'FROZEN' if frozen_all else 'LIVE' }} · {{ broker_name|upper }}</span>
+</div></div>
+{% endif %}
+<div class="wrap">
+  <div id="msg">{% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}</div>
+  {% block body %}{% endblock %}
+  <footer>Indenture · scoped, revocable authority for AI agents · {{ broker_name }} broker{% if owner %} · signed in as {{ owner.email }} · <form method="post" action="/signout" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm" style="height:24px">Sign out</button></form>{% endif %}</footer>
+</div></body></html>

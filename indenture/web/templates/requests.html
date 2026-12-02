@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Requests{% endblock %}
+{% block body %}
+<div class="row between" style="margin-top:28px"><div><div class="label">Everything your agents asked for</div><h1>Requests</h1></div>
+<div class="row">{% for s in ['all','held','executed','rejected','declined'] %}<a class="btn sm {{ 'pri' if (status or 'all')==s }}" href="/requests{{ '' if s=='all' else '?status='+s }}">{{ s|capitalize }}</a>{% endfor %}</div></div>
+<div class="card white" style="padding:6px 14px;margin-top:14px">
+<table><tr><th>When</th><th>Agent</th><th>Request</th><th>Clauses</th><th>Status</th></tr>
+{% for r in rows %}<tr><td class="mono muted" style="font-size:12px">{{ r.created[5:16].replace('T',' ') }}</td><td>{{ r.agent }}</td>
+<td><a href="/requests/{{ r.id }}"><b>{{ r.what }}</b></a>{% if r.body.reason %}<div class="muted" style="font-size:12.5px">“{{ r.body.reason }}”</div>{% endif %}</td>
+<td>{% for b in r.decision.breaches %}<div><span class="clause">§{{ b.section }}</span> <span style="font-size:13px">{{ b.message }}</span></div>{% else %}<span class="muted" style="font-size:13px">all passed</span>{% endfor %}</td>
+<td><span class="stamp s-{{ r.status }}">{{ r.status|replace('_',' ')|upper }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nothing here.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

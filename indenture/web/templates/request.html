@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}{{ r.what }}{% endblock %}
+{% block body %}
+<div style="margin-top:28px"><a href="/requests" class="muted">← Requests</a></div>
+<div class="row between"><div><div class="label">{{ r.kind }} request · {{ r.agent }} · {{ r.created.replace('T',' ').replace('Z',' UTC') }}</div><h1>{{ r.what }}</h1></div>
+<span class="stamp s-{{ r.status }}" style="font-size:14px">{{ r.status|replace('_',' ')|upper }}</span></div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card">
+  <h3>What the agent asked</h3>
+  <table>{% for k, v in r.body.items() if v not in (None, '') %}<tr><td class="muted" style="width:38%">{{ k|replace('_',' ') }}</td><td>{{ v }}</td></tr>{% endfor %}
+  {% if r.price %}<tr><td class="muted">trusted price at request</td><td>${{ '{:,.2f}'.format(r.price) }}</td></tr>{% endif %}</table>
+</div>
+<div class="card">
+  <h3>The indenture's answer</h3>
+  {% for b in r.decision.breaches %}<div style="margin:8px 0"><span class="clause">§{{ b.section }}</span>{% if b.hard %}<span class="hard">HARD</span>{% endif %} <span class="pill {{ 'p-no' if b.action=='reject' else 'p-wait' }}" style="height:20px;font-size:11px">{{ b.action }}</span><div>{{ b.message }}</div></div>{% endfor %}
+  {% if r.decision.waived %}<div style="margin:8px 0">Waived by the Owner: {% for s in r.decision.waived %}<span class="clause">§{{ s }}</span> {% endfor %}</div>{% endif %}
+  <div class="muted" style="font-size:13px;margin-top:8px">Passed: {% for s in r.decision.passed %}§{{ s }} {% endfor %}</div>
+  {% for n in r.decision.notes %}<div class="muted" style="font-size:13px">· {{ n }}</div>{% endfor %}
+  {% if r.result %}<div style="margin-top:10px;font-size:13px"><b>Executed:</b> {% for k, v in r.result.items() %}{{ k|replace('_',' ') }} {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</div>{% endif %}
+</div></div>
+
+{% if r.status in ('held','rejected','declined','expired') %}
+<h2>Your decision</h2>
+<div class="grid g2">
+{% if r.status == 'held' %}
+<div class="card"><h3>Approve or decline</h3><p class="muted" style="font-size:13.5px">Approving sets aside only the clauses that held it. Anything that would reject it is checked again on fresh prices first.</p>
+<div class="row"><form method="post" action="/requests/{{ r.id }}/approve" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn green">Approve</button></form>
+<form method="post" action="/requests/{{ r.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">Decline</button></form></div></div>
+{% endif %}
+{% if r.kind == 'order' and r.status in ('rejected','held') %}
+<div class="card"><h3>Override &amp; execute</h3><p class="muted" style="font-size:13.5px">A one-time exception for this order only. Indenture places it on your behalf. Price band ±0.5%, valid 60 seconds, never reusable by the agent. Everything you don't tick is still checked.</p>
+<form method="post" action="/requests/{{ r.id }}/override" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for b in r.decision.breaches %}<label style="display:block;margin:6px 0"><input type="checkbox" name="waive" value="{{ b.section }}" {{ 'disabled' if b.hard else 'checked' }}> §{{ b.section }} {{ b.message }}{% if b.hard %} <span class="hard">HARD · cannot be waived</span>{% endif %}</label>{% endfor %}
+<button class="btn red" style="margin-top:8px">Override &amp; execute once</button></form></div>
+{% endif %}
+{% if r.kind == 'payment' %}
+<div class="card"><h3>Approve &amp; let the assistant retry</h3><p class="muted" style="font-size:13.5px">Issues a one-time permit: same payee, up to {{ '{:,.2f}'.format(r.body.amount*1.05) }} {{ r.body.currency }} (5% for tax or shipping), within 30 minutes. The assistant is told it may redo checkout once.</p>
+<form method="post" action="/requests/{{ r.id }}/retry" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn pri">Allow one retry</button></form></div>
+{% endif %}
+</div>{% endif %}
+{% endblock %}

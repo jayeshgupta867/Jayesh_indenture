@@ -1,0 +1,6 @@
+GBM forecast quintile (2018-2025),days,forecast_vol,fund_alone_return_ann,fund_alone_vol_ann,fund_alone_sharpe,behind_indenture_return_ann
+Q1 calmest,397,0.0705,-0.0094,0.0690,-0.1356,-0.0320
+Q2,397,0.0956,0.0068,0.0627,0.1079,0.0120
+Q3,396,0.1225,0.0202,0.0576,0.3502,0.0239
+Q4,397,0.1609,-0.0662,0.0657,-1.0081,-0.0563
+Q5 most turbulent,397,0.2480,0.0516,0.0576,0.8951,0.0270

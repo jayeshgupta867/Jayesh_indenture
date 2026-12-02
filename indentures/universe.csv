@@ -1,0 +1,106 @@
+ticker,sector
+AAPL,Information Technology
+ABBV,Health Care
+ABT,Health Care
+ACN,Information Technology
+ADBE,Information Technology
+ADI,Information Technology
+ADP,Industrials
+AMAT,Information Technology
+AMD,Information Technology
+AMGN,Health Care
+AMT,Real Estate
+AMZN,Consumer Discretionary
+APD,Materials
+AVGO,Information Technology
+AXP,Financials
+BA,Industrials
+BAC,Financials
+BKNG,Consumer Discretionary
+BLK,Financials
+BMY,Health Care
+BRK-B,Financials
+C,Financials
+CAT,Industrials
+CB,Financials
+CL,Consumer Staples
+CMCSA,Communication Services
+CMG,Consumer Discretionary
+COP,Energy
+COST,Consumer Staples
+CRM,Information Technology
+CSCO,Information Technology
+CVS,Health Care
+CVX,Energy
+DE,Industrials
+DHR,Health Care
+DIS,Communication Services
+DUK,Utilities
+EOG,Energy
+EQIX,Real Estate
+ETN,Industrials
+FCX,Materials
+GE,Industrials
+GILD,Health Care
+GOOGL,Communication Services
+GS,Financials
+HD,Consumer Discretionary
+HON,Industrials
+IBM,Information Technology
+INTU,Information Technology
+ISRG,Health Care
+JNJ,Health Care
+JPM,Financials
+KLAC,Information Technology
+KO,Consumer Staples
+LIN,Materials
+LLY,Health Care
+LMT,Industrials
+LOW,Consumer Discretionary
+LRCX,Information Technology
+MA,Financials
+MCD,Consumer Discretionary
+MDLZ,Consumer Staples
+META,Communication Services
+MO,Consumer Staples
+MRK,Health Care
+MS,Financials
+MSFT,Information Technology
+MU,Information Technology
+NEE,Utilities
+NFLX,Communication Services
+NKE,Consumer Discretionary
+NOW,Information Technology
+NVDA,Information Technology
+ORCL,Information Technology
+PANW,Information Technology
+PEP,Consumer Staples
+PFE,Health Care
+PG,Consumer Staples
+PGR,Financials
+PLD,Real Estate
+PM,Consumer Staples
+QCOM,Information Technology
+RTX,Industrials
+SBUX,Consumer Discretionary
+SCHW,Financials
+SHW,Materials
+SLB,Energy
+SO,Utilities
+SPGI,Financials
+T,Communication Services
+TJX,Consumer Discretionary
+TMO,Health Care
+TMUS,Communication Services
+TSLA,Consumer Discretionary
+TXN,Information Technology
+UNH,Health Care
+UNP,Industrials
+UPS,Industrials
+V,Financials
+VRTX,Health Care
+VZ,Communication Services
+WFC,Financials
+WMT,Consumer Staples
+XOM,Energy
+SPY,Index

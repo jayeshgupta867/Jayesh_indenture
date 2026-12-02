@@ -1,0 +1,46 @@
+# The fund agent's indenture used in the backtest (Part B of 001.toml without the clauses that
+# need a human or a clock: no Owner is there to approve large orders in a replay, and a
+# drawdown freeze would end the experiment). Same covenant numbers as 001.toml.
+number = "001-B"
+owner = "Jayesh"
+
+[[agents]]
+id = "fund"
+name = "Agentic Fund Committee"
+kind = "trading"
+universe_file = "universe.csv"
+
+  [[agents.covenants]]
+  section = "4.00"
+  title = "Universe"
+  rule = "universe"
+  hard = true
+
+  [[agents.covenants]]
+  section = "4.01"
+  title = "Position"
+  rule = "max_position_pct"
+  limit = 10
+  exempt = ["SPY"]
+
+  [[agents.covenants]]
+  section = "4.02"
+  title = "Sector"
+  rule = "max_sector_pct"
+  limit = 30
+  exempt = ["SPY"]
+
+  [[agents.covenants]]
+  section = "4.03"
+  title = "Gross exposure (risk-adjusted)"
+  rule = "risk_scaled_gross"
+  ceiling = CEILING
+  floor = FLOOR
+  deleverage = true
+  band = 0.05
+
+  [[agents.covenants]]
+  section = "5.01"
+  title = "Daily loss"
+  rule = "daily_loss_halt"
+  limit = 3

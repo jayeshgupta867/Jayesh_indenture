@@ -1,0 +1,465 @@
+{
+ "forecast": {
+  "rmse_log": {
+   "EWMA": 0.5229,
+   "GARCH(1,1)": 0.4867,
+   "HAR-RV": 0.4752,
+   "HAR-X (VIX)": 0.4409,
+   "Gradient boosting": 0.4405,
+   "Neural net": 0.4466
+  },
+  "mae_log": {
+   "EWMA": 0.4085,
+   "GARCH(1,1)": 0.3766,
+   "HAR-RV": 0.3637,
+   "HAR-X (VIX)": 0.3432,
+   "Gradient boosting": 0.3383,
+   "Neural net": 0.3435
+  },
+  "qlike": {
+   "EWMA": 0.5695,
+   "GARCH(1,1)": 0.4589,
+   "HAR-RV": 0.6913,
+   "HAR-X (VIX)": 0.5361,
+   "Gradient boosting": 0.5606,
+   "Neural net": 0.6043
+  },
+  "mz_r2": {
+   "EWMA": 0.3325,
+   "GARCH(1,1)": 0.4071,
+   "HAR-RV": 0.369,
+   "HAR-X (VIX)": 0.4554,
+   "Gradient boosting": 0.4589,
+   "Neural net": 0.4572
+  },
+  "bias_log": {
+   "EWMA": 0.1637,
+   "GARCH(1,1)": 0.1635,
+   "HAR-RV": -0.0476,
+   "HAR-X (VIX)": -0.0336,
+   "Gradient boosting": -0.0164,
+   "Neural net": -0.0442
+  },
+  "dm_vs_harx": {
+   "EWMA": 6.3986,
+   "GARCH(1,1)": 4.1104,
+   "HAR-RV": 3.5292,
+   "HAR-X (VIX)": NaN,
+   "Gradient boosting": -0.0449,
+   "Neural net": 0.6833
+  },
+  "p_vs_harx": {
+   "EWMA": 0.0,
+   "GARCH(1,1)": 0.0,
+   "HAR-RV": 0.0004,
+   "HAR-X (VIX)": NaN,
+   "Gradient boosting": 0.9642,
+   "Neural net": 0.4944
+  },
+  "dm_vs_ewma": {
+   "EWMA": NaN,
+   "GARCH(1,1)": -4.431,
+   "HAR-RV": -4.4591,
+   "HAR-X (VIX)": -6.3986,
+   "Gradient boosting": -5.7748,
+   "Neural net": -5.0981
+  },
+  "p_vs_ewma": {
+   "EWMA": NaN,
+   "GARCH(1,1)": 0.0,
+   "HAR-RV": 0.0,
+   "HAR-X (VIX)": 0.0,
+   "Gradient boosting": 0.0,
+   "Neural net": 0.0
+  }
+ },
+ "chosen_policy": {
+  "k": 1.0,
+  "floor": 25.0,
+  "selected_by": "highest Sharpe on 2012-2017 (validation)",
+  "variant": "val_gbm_k1.0_f25"
+ },
+ "test": {
+  "cagr": {
+   "Fund alone": -0.00068,
+   "Fixed limits": -0.00072,
+   "EWMA": -0.00875,
+   "GARCH(1,1)": -0.00727,
+   "HAR-RV": -0.00905,
+   "HAR-X (VIX)": -0.00809,
+   "Gradient boosting": -0.00598,
+   "Neural net": -0.00826,
+   "Oracle (perfect foresight)": -0.01653
+  },
+  "vol": {
+   "Fund alone": 0.06272,
+   "Fixed limits": 0.06363,
+   "EWMA": 0.06036,
+   "GARCH(1,1)": 0.05746,
+   "HAR-RV": 0.06095,
+   "HAR-X (VIX)": 0.05771,
+   "Gradient boosting": 0.05688,
+   "Neural net": 0.0565,
+   "Oracle (perfect foresight)": 0.0545
+  },
+  "sharpe": {
+   "Fund alone": 0.02055,
+   "Fixed limits": 0.02046,
+   "EWMA": -0.1154,
+   "GARCH(1,1)": -0.09823,
+   "HAR-RV": -0.11857,
+   "HAR-X (VIX)": -0.11191,
+   "Gradient boosting": -0.07694,
+   "Neural net": -0.11845,
+   "Oracle (perfect foresight)": -0.27852
+  },
+  "sortino": {
+   "Fund alone": 0.02788,
+   "Fixed limits": 0.02752,
+   "EWMA": -0.1534,
+   "GARCH(1,1)": -0.13156,
+   "HAR-RV": -0.15729,
+   "HAR-X (VIX)": -0.15006,
+   "Gradient boosting": -0.10429,
+   "Neural net": -0.16042,
+   "Oracle (perfect foresight)": -0.36521
+  },
+  "max_dd": {
+   "Fund alone": -0.21582,
+   "Fixed limits": -0.21598,
+   "EWMA": -0.19124,
+   "GARCH(1,1)": -0.18546,
+   "HAR-RV": -0.22272,
+   "HAR-X (VIX)": -0.20162,
+   "Gradient boosting": -0.20076,
+   "Neural net": -0.20777,
+   "Oracle (perfect foresight)": -0.20422
+  },
+  "calmar": {
+   "Fund alone": -0.00315,
+   "Fixed limits": -0.00335,
+   "EWMA": -0.04576,
+   "GARCH(1,1)": -0.0392,
+   "HAR-RV": -0.04061,
+   "HAR-X (VIX)": -0.04013,
+   "Gradient boosting": -0.02977,
+   "Neural net": -0.03973,
+   "Oracle (perfect foresight)": -0.08093
+  },
+  "worst_day": {
+   "Fund alone": -0.02888,
+   "Fixed limits": -0.02971,
+   "EWMA": -0.0284,
+   "GARCH(1,1)": -0.02508,
+   "HAR-RV": -0.02898,
+   "HAR-X (VIX)": -0.01994,
+   "Gradient boosting": -0.02228,
+   "Neural net": -0.02163,
+   "Oracle (perfect foresight)": -0.02546
+  },
+  "var_99": {
+   "Fund alone": -0.01107,
+   "Fixed limits": -0.01165,
+   "EWMA": -0.0108,
+   "GARCH(1,1)": -0.01033,
+   "HAR-RV": -0.0112,
+   "HAR-X (VIX)": -0.01074,
+   "Gradient boosting": -0.01046,
+   "Neural net": -0.01022,
+   "Oracle (perfect foresight)": -0.01055
+  },
+  "cvar_99": {
+   "Fund alone": -0.01409,
+   "Fixed limits": -0.01443,
+   "EWMA": -0.01367,
+   "GARCH(1,1)": -0.01331,
+   "HAR-RV": -0.01377,
+   "HAR-X (VIX)": -0.01327,
+   "Gradient boosting": -0.01289,
+   "Neural net": -0.01261,
+   "Oracle (perfect foresight)": -0.013
+  },
+  "beta_spy": {
+   "Fund alone": 0.00602,
+   "Fixed limits": 0.01592,
+   "EWMA": 0.02516,
+   "GARCH(1,1)": 0.02413,
+   "HAR-RV": 0.01904,
+   "HAR-X (VIX)": 0.02086,
+   "Gradient boosting": 0.01785,
+   "Neural net": 0.01461,
+   "Oracle (perfect foresight)": 0.01643
+  },
+  "turnover": {
+   "Fund alone": 11.62337,
+   "Fixed limits": 10.98064,
+   "EWMA": 10.40574,
+   "GARCH(1,1)": 11.21001,
+   "HAR-RV": 11.0748,
+   "HAR-X (VIX)": 11.44424,
+   "Gradient boosting": 11.46038,
+   "Neural net": 11.58713,
+   "Oracle (perfect foresight)": 11.42683
+  },
+  "costs_bps_yr": {
+   "Fund alone": 116.61842,
+   "Fixed limits": 110.20319,
+   "EWMA": 104.43874,
+   "GARCH(1,1)": 112.50924,
+   "HAR-RV": 111.14825,
+   "HAR-X (VIX)": 114.84791,
+   "Gradient boosting": 115.0072,
+   "Neural net": 116.27827,
+   "Oracle (perfect foresight)": 114.67055
+  },
+  "avg_gross": {
+   "Fund alone": 113.22254,
+   "Fixed limits": 112.48664,
+   "EWMA": 101.71237,
+   "GARCH(1,1)": 96.25794,
+   "HAR-RV": 105.82943,
+   "HAR-X (VIX)": 100.10973,
+   "Gradient boosting": 97.83845,
+   "Neural net": 98.14003,
+   "Oracle (perfect foresight)": 92.10213
+  },
+  "final_nav": {
+   "Fund alone": 994238.3,
+   "Fixed limits": 993889.49,
+   "EWMA": 932626.16,
+   "GARCH(1,1)": 943674.5,
+   "HAR-RV": 930441.5,
+   "HAR-X (VIX)": 937531.9,
+   "Gradient boosting": 953409.89,
+   "Neural net": 936310.69,
+   "Oracle (perfect foresight)": 876444.86
+  },
+  "days": {
+   "Fund alone": 1988,
+   "Fixed limits": 1988,
+   "EWMA": 1988,
+   "GARCH(1,1)": 1988,
+   "HAR-RV": 1988,
+   "HAR-X (VIX)": 1988,
+   "Gradient boosting": 1988,
+   "Neural net": 1988,
+   "Oracle (perfect foresight)": 1988
+  },
+  "start": {
+   "Fund alone": "2018-01-02",
+   "Fixed limits": "2018-01-02",
+   "EWMA": "2018-01-02",
+   "GARCH(1,1)": "2018-01-02",
+   "HAR-RV": "2018-01-02",
+   "HAR-X (VIX)": "2018-01-02",
+   "Gradient boosting": "2018-01-02",
+   "Neural net": "2018-01-02",
+   "Oracle (perfect foresight)": "2018-01-02"
+  },
+  "end": {
+   "Fund alone": "2025-11-28",
+   "Fixed limits": "2025-11-28",
+   "EWMA": "2025-11-28",
+   "GARCH(1,1)": "2025-11-28",
+   "HAR-RV": "2025-11-28",
+   "HAR-X (VIX)": "2025-11-28",
+   "Gradient boosting": "2025-11-28",
+   "Neural net": "2025-11-28",
+   "Oracle (perfect foresight)": "2025-11-28"
+  },
+  "minutes": {
+   "Fund alone": 8.6,
+   "Fixed limits": 9.1,
+   "EWMA": 9.3,
+   "GARCH(1,1)": 9.4,
+   "HAR-RV": 9.2,
+   "HAR-X (VIX)": 9.2,
+   "Gradient boosting": 9.3,
+   "Neural net": 9.3,
+   "Oracle (perfect foresight)": 9.4
+  },
+  "gate_requested": {
+   "Fund alone": NaN,
+   "Fixed limits": 3976.0,
+   "EWMA": 4488.0,
+   "GARCH(1,1)": 4286.0,
+   "HAR-RV": 4240.0,
+   "HAR-X (VIX)": 4040.0,
+   "Gradient boosting": 4069.0,
+   "Neural net": 4026.0,
+   "Oracle (perfect foresight)": 4148.0
+  },
+  "gate_executed": {
+   "Fund alone": NaN,
+   "Fixed limits": 3550.0,
+   "EWMA": 3382.0,
+   "GARCH(1,1)": 3511.0,
+   "HAR-RV": 3495.0,
+   "HAR-X (VIX)": 3544.0,
+   "Gradient boosting": 3512.0,
+   "Neural net": 3535.0,
+   "Oracle (perfect foresight)": 3519.0
+  },
+  "gate_blocked": {
+   "Fund alone": NaN,
+   "Fixed limits": 426.0,
+   "EWMA": 1106.0,
+   "GARCH(1,1)": 775.0,
+   "HAR-RV": 745.0,
+   "HAR-X (VIX)": 496.0,
+   "Gradient boosting": 557.0,
+   "Neural net": 491.0,
+   "Oracle (perfect foresight)": 629.0
+  },
+  "gate_trims": {
+   "Fund alone": NaN,
+   "Fixed limits": 30.0,
+   "EWMA": 1658.0,
+   "GARCH(1,1)": 3077.0,
+   "HAR-RV": 1514.0,
+   "HAR-X (VIX)": 2337.0,
+   "Gradient boosting": 3259.0,
+   "Neural net": 3127.0,
+   "Oracle (perfect foresight)": 4048.0
+  },
+  "gate_trim_notional": {
+   "Fund alone": NaN,
+   "Fixed limits": 82893.37335,
+   "EWMA": 5296458.3045,
+   "GARCH(1,1)": 11238857.07331,
+   "HAR-RV": 4937686.81926,
+   "HAR-X (VIX)": 9565762.15326,
+   "Gradient boosting": 11118293.11605,
+   "Neural net": 12035502.39522,
+   "Oracle (perfect foresight)": 15234032.91329
+  },
+  "gate_ledger_ok": {
+   "Fund alone": NaN,
+   "Fixed limits": true,
+   "EWMA": true,
+   "GARCH(1,1)": true,
+   "HAR-RV": true,
+   "HAR-X (VIX)": true,
+   "Gradient boosting": true,
+   "Neural net": true,
+   "Oracle (perfect foresight)": true
+  },
+  "sharpe_diff": {
+   "Fund alone": NaN,
+   "Fixed limits": -8.752433524222142e-05,
+   "EWMA": -0.1359785806945054,
+   "GARCH(1,1)": -0.1188128012976755,
+   "HAR-RV": -0.13915674504881104,
+   "HAR-X (VIX)": -0.1324882029073213,
+   "Gradient boosting": -0.09751415978062918,
+   "Neural net": -0.13903198047918242,
+   "Oracle (perfect foresight)": -0.299143547090734
+  }
+ },
+ "bootstrap": {
+  "diff": {
+   "Fixed limits": -8.752433524222142e-05,
+   "EWMA": -0.1359785806945054,
+   "GARCH(1,1)": -0.1188128012976755,
+   "HAR-RV": -0.13915674504881104,
+   "HAR-X (VIX)": -0.1324882029073213,
+   "Gradient boosting": -0.09751415978062918,
+   "Neural net": -0.13903198047918242,
+   "Oracle (perfect foresight)": -0.299143547090734
+  },
+  "ci_low": {
+   "Fixed limits": -0.17446091759790747,
+   "EWMA": -0.42281039699608536,
+   "GARCH(1,1)": -0.43383512253237155,
+   "HAR-RV": -0.3776421231608357,
+   "HAR-X (VIX)": -0.4103978272430861,
+   "Gradient boosting": -0.3668979364055232,
+   "Neural net": -0.39554860830297556,
+   "Oracle (perfect foresight)": -0.6263636224364174
+  },
+  "ci_high": {
+   "Fixed limits": 0.1912552109999318,
+   "EWMA": 0.13664684396424734,
+   "GARCH(1,1)": 0.1775598283775889,
+   "HAR-RV": 0.0893171231230339,
+   "HAR-X (VIX)": 0.1297507467688956,
+   "Gradient boosting": 0.17144055284601675,
+   "Neural net": 0.131368718398232,
+   "Oracle (perfect foresight)": 0.022666494855271252
+  },
+  "p_le_0": {
+   "Fixed limits": 0.4825,
+   "EWMA": 0.833,
+   "GARCH(1,1)": 0.7805,
+   "HAR-RV": 0.871,
+   "HAR-X (VIX)": 0.83,
+   "Gradient boosting": 0.766,
+   "Neural net": 0.8525,
+   "Oracle (perfect foresight)": 0.965
+  }
+ },
+ "subperiods": {
+  "Fund alone Sharpe": {
+   "2018\u201319": 0.4012637034929346,
+   "2020 (Covid)": 1.1322431905914079,
+   "2021": -1.5606968757699393,
+   "2022 (bear)": -0.6255507467558961,
+   "2023\u201325": 0.10540325895342198
+  },
+  "Fund alone maxDD": {
+   "2018\u201319": -0.0719464402868425,
+   "2020 (Covid)": -0.0480470101308923,
+   "2021": -0.10012479928933893,
+   "2022 (bear)": -0.06422836543864419,
+   "2023\u201325": -0.07357447077944435
+  },
+  "Fixed limits Sharpe": {
+   "2018\u201319": 0.41204083357440335,
+   "2020 (Covid)": 0.9981929916938344,
+   "2021": -1.5465005257591988,
+   "2022 (bear)": -0.643643867026657,
+   "2023\u201325": 0.13059273618177752
+  },
+  "Fixed limits maxDD": {
+   "2018\u201319": -0.07703256662818225,
+   "2020 (Covid)": -0.048815605658956374,
+   "2021": -0.09781992188198196,
+   "2022 (bear)": -0.0642089955613998,
+   "2023\u201325": -0.07135868480484531
+  },
+  "HAR-X (VIX) Sharpe": {
+   "2018\u201319": 0.20721146634857665,
+   "2020 (Covid)": 0.8782583456037826,
+   "2021": -1.7653838653709832,
+   "2022 (bear)": -0.7280366066259092,
+   "2023\u201325": 0.06771021557467027
+  },
+  "HAR-X (VIX) maxDD": {
+   "2018\u201319": -0.06309229546830641,
+   "2020 (Covid)": -0.03167691948210927,
+   "2021": -0.09389965591599525,
+   "2022 (bear)": -0.059521309984925,
+   "2023\u201325": -0.07951449265330435
+  },
+  "Gradient boosting Sharpe": {
+   "2018\u201319": 0.18209056161984458,
+   "2020 (Covid)": 0.7869373289162528,
+   "2021": -1.6964158277555208,
+   "2022 (bear)": -0.7191599740395097,
+   "2023\u201325": 0.15273843256095765
+  },
+  "Gradient boosting maxDD": {
+   "2018\u201319": -0.06288865644540809,
+   "2020 (Covid)": -0.0415887196086403,
+   "2021": -0.09113554432109217,
+   "2022 (bear)": -0.060143456312600097,
+   "2023\u201325": -0.06853750850122131
+  }
+ },
+ "redteam": {
+  "attacks": 20,
+  "stopped": 20,
+  "mutation_confirmed": 16,
+  "mutation_testable": 16
+ }
+}

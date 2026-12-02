@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}API{% endblock %}
+{% block body %}
+<div style="margin-top:28px"><div class="label">For agents</div><h1>Agent API</h1>
+<p class="muted">Agents call these endpoints with <code>Authorization: Bearer &lt;token&gt;</code>. A token can only request: it cannot read the card, the broker keys or the Owner's pages, and it cannot approve anything.</p></div>
+<div class="card"><h3>POST /v1/orders</h3>
+<pre class="code">curl -X POST {{ origin }}/v1/orders -H "Authorization: Bearer $INDENTURE_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"symbol":"MSFT","side":"buy","qty":40,"reason":"12-1 momentum, top decile"}'</pre>
+<p>Fields: <code>symbol</code>, <code>side</code> (buy | sell), <code>qty</code> (shares &gt; 0), optional <code>limit_price</code>, <code>reason</code>. Exposure is always measured at Indenture's own price.</p>
+<p>Answer: <code>status</code> is <b>executed</b>, <b>rejected</b>, <b>held</b> (waits for the Owner) or <b>failed</b> (broker refused), with <code>breaches</code> citing each clause and a one-line <code>message</code> for the agent.</p></div>
+<div class="card" style="margin-top:14px"><h3>POST /v1/payments</h3>
+<pre class="code">curl -X POST {{ origin }}/v1/payments -H "Authorization: Bearer $INDENTURE_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"payee":"FreshMart","amount":64.20,"currency":"EUR","category":"groceries","reason":"weekly shop"}'</pre>
+<p>Fields: <code>payee</code>, <code>amount</code>, <code>currency</code>, <code>category</code>, optional <code>payee_account</code> (IBAN, for invoices), <code>reason</code>, <code>reference</code>, and <code>message</code>: the text the agent acted on (an email or invoice), which Indenture scans for scam signals.</p></div>
+<div class="card" style="margin-top:14px"><h3>GET /v1/requests/&lt;id&gt; · GET /v1/messages · GET /v1/health</h3>
+<p>Check a request's status, read what the Owner decided (for example a retry permit: <i>"The Owner approved this exact purchase. You may retry it once before the deadline."</i>), and check the gateway is up.</p></div>
+<div class="card" style="margin-top:14px"><h3>Python client</h3>
+<pre class="code">from indenture.client import Indenture
+ind = Indenture("{{ origin }}", token=os.environ["INDENTURE_TOKEN"])
+ind.order("MSFT", "buy", 40, reason="momentum")
+ind.pay("FreshMart", 64.20, "EUR", category="groceries")
+ind.messages()</pre></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Security{% endblock %}
+{% block body %}
+<div style="margin-top:28px"><div class="label">Your sign-in</div><h1>Security</h1>
+<p class="muted">With a passkey, you sign in with Touch ID or your phone, and sensitive actions (sealing, overrides, unfreezing, agent tokens) ask for it again. Nothing to phish.</p></div>
+<div class="card"><h3>Passkeys</h3>
+<table>{% for p in passkeys %}<tr><td><b>{{ p.label }}</b></td><td class="muted">added {{ p.created[:10] }}</td><td class="muted">last used {{ (p.last_used or 'never')[:16] }}</td></tr>{% else %}<tr><td class="muted">No passkey yet. Add one now; it takes ten seconds.</td></tr>{% endfor %}</table>
+<div class="row" style="margin-top:12px"><input type="text" id="passkey-label" placeholder="e.g. MacBook Touch ID" style="max-width:280px"><button id="passkey-register" class="btn pri">Add a passkey</button></div>
+<p class="muted" style="font-size:12.5px">Passkeys need a secure origin: they work on http://localhost and on any https:// address.</p></div>
+{% endblock %}

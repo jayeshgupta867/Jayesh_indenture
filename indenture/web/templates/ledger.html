@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Ledger{% endblock %}
+{% block body %}
+<div class="row between" style="margin-top:28px"><div><div class="label">Audit trail</div><h1>Ledger</h1><p class="muted" style="margin:0">Every request, decision and Owner action, hash-chained: changing any past entry breaks every hash after it.</p></div>
+<div class="row"><a class="btn" href="/ledger?verify=1">Verify chain</a><a class="btn" href="/ledger.jsonl">Export for audit</a></div></div>
+{% if verify %}<div class="flash {{ 'ok' if verify.ok else 'err' }}">{% if verify.ok %}✓ {{ verify.entries }} entries verified · chain intact · head {{ verify.head[:16] }}{% else %}✕ Chain broken at entry {{ verify.broken_at }}: the ledger has been tampered with.{% endif %}</div>{% endif %}
+<div class="card white" style="padding:6px 14px;margin-top:12px"><table><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Details</th><th>Hash</th></tr>
+{% for e in entries %}<tr><td class="mono muted">{{ e.seq }}</td><td class="mono" style="font-size:12px">{{ e.ts[5:19].replace('T',' ') }}</td>
+<td class="mono" style="font-size:12px;font-weight:700;color:{{ 'var(--red)' if ('REJECT' in e.kind or 'DECLIN' in e.kind or 'KILL_SWITCH_ON' in e.kind or 'FROZEN' in e.kind) else ('var(--amber)' if ('HELD' in e.kind or 'OVERRIDE' in e.kind or 'PERMIT' in e.kind) else 'var(--green)') }}">{{ e.kind }}</td>
+<td style="font-size:13px">{% if e.agent %}<b>{{ e.agent }}</b> · {% endif %}{{ e.body.what or e.body.number or e.body.payee or e.body.why or '' }}{% for b in e.body.breaches or [] %}<div class="muted">{{ b }}</div>{% endfor %}{% if e.body.by %}<span class="muted"> · by {{ e.body.by }}</span>{% endif %}</td>
+<td class="hash">{{ e.hash[:10] }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

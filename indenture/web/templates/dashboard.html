@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% macro bar(label, value, limit, text, invert=False) -%}
+{% set pct = (value / limit * 100) if limit else 0 %}
+<div class="bar"><div class="t"><span>{{ label }}</span><span>{{ text }}</span></div>
+<div class="track"><div class="fill {{ 'over' if pct > 100 else ('warn' if pct > 80 else '') }}" style="width:{{ [pct,100]|min }}%"></div></div></div>
+{%- endmacro %}
+{% block body %}
+<div class="row between" style="margin-top:28px"><div><div class="label">Indenture No. {{ ind.number }} · version {{ version }}</div><h1>Good {{ greeting }}, {{ owner.name }}</h1></div>
+  {% if pending %}<a class="btn red" href="/requests?status=held">{{ pending|length }} waiting for you</a>{% else %}<span class="pill p-ok">Nothing waiting for you</span>{% endif %}</div>
+
+<div class="grid g2" style="margin-top:18px">
+{% for a in agents %}
+  <div class="card">
+    <div class="row between"><div><div class="label">{{ 'AI portfolio agent' if a.kind=='trading' else 'AI assistant' }}</div><h3 class="serif" style="font-size:22px">{{ a.name }}</h3></div>
+      {% if a.frozen %}<span class="pill p-no">■ Frozen</span>{% elif not a.registered %}<span class="pill p-n">No token yet</span>{% else %}<span class="pill p-ok">● Active</span>{% endif %}</div>
+    {% if a.kind == 'trading' %}
+      <div class="muted" style="font-size:13px">NAV <b style="color:var(--ink)">${{ '{:,.0f}'.format(a.h.nav) }}</b> · {{ a.h.n_positions }} positions · today {{ '{:+.2f}'.format(a.h.day_pct) }}%</div>
+      {% for b in a.h.bars %}{{ bar(b.label, b.value, b.limit, b.text) }}{% endfor %}
+    {% else %}
+      <div class="muted" style="font-size:13px">Card •••• {{ card_last4 }} · {{ a.h.currency }}</div>
+      {% for b in a.h.bars %}{{ bar(b.label, b.value, b.limit, b.text) }}{% endfor %}
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="row between"><div><div class="label">Risk model · §4.03 risk-adjusted exposure</div>
+  <h3 class="serif" style="font-size:20px;margin-top:4px">{% if risk.status == 'active' %}Forecast {{ '{:.0%}'.format(risk.forecast_vol) }} volatility vs {{ '{:.0%}'.format(risk.target_vol) }} target → cap at {{ '{:.0f}'.format(risk_cap) }}% of NAV{% else %}{{ risk.status|capitalize }}{% endif %}</h3></div>
+  <span class="pill {{ 'p-wait' if risk.multiplier < 0.999 else 'p-ok' }}">{{ 'Tightened ×{:.2f}'.format(risk.multiplier) if risk.multiplier < 0.999 else 'Normal' }}</span></div>
+  {% if risk.drivers %}<div class="muted" style="font-size:13px;margin-top:6px">Drivers: {{ risk.drivers|join(' · ') }}. As of {{ risk.as_of }} ({{ risk.model }}).</div>{% endif %}
+  <div class="muted" style="font-size:12.5px;margin-top:6px">The model can only lower the Owner's ceiling ({{ risk_ceiling }}%), never raise it.</div>
+</div>
+
+<h2>Recent decisions</h2>
+<div class="card white" style="padding:6px 14px">
+<table><tr><th>When</th><th>Agent</th><th>Request</th><th>Decision</th><th></th></tr>
+{% for r in recent %}<tr><td class="mono muted" style="font-size:12px">{{ r.created[5:16].replace('T',' ') }}</td><td>{{ r.agent }}</td>
+<td><b>{{ r.what }}</b><div class="muted" style="font-size:12.5px">{{ r.summary }}</div></td>
+<td><span class="stamp s-{{ r.status }}">{{ r.status|upper }}</span></td><td><a href="/requests/{{ r.id }}">Open</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No requests yet. Give an agent its token (Agents) and let it ask.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

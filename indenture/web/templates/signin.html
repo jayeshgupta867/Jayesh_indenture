@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="signin">
+  <div class="row"><span class="seal s56">I</span><span class="serif" style="font-size:30px;font-weight:600">Indenture</span></div>
+  <h1 style="margin-top:28px">Sign in</h1>
+  <p class="muted">Control what your AI agents are allowed to spend and trade.</p>
+  {% if has_passkeys %}<button id="passkey-signin" class="btn pri" style="width:100%;margin-top:14px">Continue with passkey</button>{% endif %}
+  {% if google %}<a class="btn" href="/auth/google" style="width:100%;margin-top:10px">Continue with Google</a>{% endif %}
+  {% if has_passkeys or google %}<div class="or">or email</div>{% endif %}
+  <form method="post" action="/signin/email">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+    <button class="btn" style="width:100%;margin-top:10px">Send magic link</button>
+  </form>
+  {% if dev_link %}<div class="flash info" style="margin-top:18px"><b>Local mode:</b> no email server is configured, so here is your link (also printed in the terminal):<br><a href="{{ dev_link }}">{{ dev_link }}</a></div>{% endif %}
+  {% if sent %}<div class="flash ok">If that address belongs to the Owner, a sign-in link is on its way. It works once, for 15 minutes.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Agents{% endblock %}
+{% block body %}
+<div style="margin-top:28px"><div class="label">Who may ask</div><h1>Agents</h1>
+<p class="muted">Each agent gets a token that can only <b>request</b>. It never sees the card, the broker keys or this page. Issuing a new token revokes the old one.</p></div>
+{% if new_token %}<div class="flash ok"><b>New token for {{ new_token.agent }}</b>, shown once. Put it in the agent's environment as <code>INDENTURE_TOKEN</code>:<pre class="code">{{ new_token.token }}</pre></div>{% endif %}
+<div class="grid g2">
+{% for a in agents %}<div class="card"><div class="row between"><div><div class="label">{{ a.kind }} · id {{ a.id }}</div><h3 class="serif" style="font-size:21px">{{ a.name }}</h3></div>
+{% if a.frozen %}<span class="pill p-no">■ Frozen</span>{% elif a.registered %}<span class="pill p-ok">● Active</span>{% else %}<span class="pill p-n">No token</span>{% endif %}</div>
+<div class="muted" style="font-size:13px">{{ a.covenants }} covenants{% if a.created %} · token issued {{ a.created[:10] }}{% endif %}</div>
+<div class="row" style="margin-top:12px">
+<form method="post" action="/agents/{{ a.id }}/token" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm pri">{{ 'Rotate token' if a.registered else 'Issue token' }}</button></form>
+{% if a.registered %}{% if a.agent_frozen %}<form method="post" action="/agents/{{ a.id }}/unfreeze" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm green">Unfreeze</button></form>
+{% else %}<form method="post" action="/agents/{{ a.id }}/freeze"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm red">Freeze this agent</button></form>{% endif %}{% endif %}
+</div></div>{% endfor %}
+</div>
+<h2>Connecting an agent</h2>
+<pre class="code">from indenture.client import Indenture
+ind = Indenture("{{ origin }}", token=os.environ["INDENTURE_TOKEN"])
+r = ind.order("MSFT", "buy", 40, reason="12-1 momentum, top decile")
+if r["status"] != "executed":
+    print(r["message"])   # e.g. "rejected: §4.02 Information Technology would reach 38.6% of NAV (limit 30%)"</pre>
+<p class="muted">Full API: <a href="/docs">/docs</a></p>
+{% endblock %}

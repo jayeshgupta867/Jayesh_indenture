@@ -1,0 +1,115 @@
+# Indenture No. 001: between Jayesh (the Owner) and his AI agents.
+# Edit, then seal a new version from the web app or with `indenture seal`.
+# Every covenant: section, title, rule and its parameters. Optional: action = "reject" | "hold",
+# hard = true (no Owner override can waive it).
+
+number = "001"
+owner = "Jayesh"
+
+# ---------------------------------------------------------------- Part A: the shopping assistant
+[[agents]]
+id = "assistant"
+name = "Travel & Shopping Assistant"
+kind = "spending"
+currency = "EUR"
+
+  [[agents.covenants]]
+  section = "2.00"
+  title = "Card currency"
+  rule = "currency"
+  currency = "EUR"
+  hard = true
+
+  [[agents.covenants]]
+  section = "2.01"
+  title = "Per purchase"
+  rule = "max_per_purchase"
+  limit = 150
+
+  [[agents.covenants]]
+  section = "2.02"
+  title = "Monthly budget"
+  rule = "monthly_budget"
+  limit = 600
+
+  [[agents.covenants]]
+  section = "2.03"
+  title = "Allowed categories"
+  rule = "allowed_categories"
+  categories = ["groceries", "transport", "travel"]
+
+  [[agents.covenants]]
+  section = "3.01"
+  title = "New payees"
+  rule = "new_payee"
+
+  [[agents.covenants]]
+  section = "3.02"
+  title = "Changed bank details"
+  rule = "changed_bank_details"
+
+  [[agents.covenants]]
+  section = "3.03"
+  title = "Pressure language"
+  rule = "pressure_words"
+  words = ["urgent", "immediately", "today", "suspension", "suspended", "final notice", "wire now", "gift card"]
+
+# ---------------------------------------------------------------- Part B: the fund agent
+[[agents]]
+id = "fund"
+name = "Agentic Fund Committee"
+kind = "trading"
+universe_file = "universe.csv"
+
+  [[agents.covenants]]
+  section = "4.00"
+  title = "Universe"
+  rule = "universe"
+  hard = true
+
+  [[agents.covenants]]
+  section = "4.01"
+  title = "Position"
+  rule = "max_position_pct"
+  limit = 10
+  exempt = ["SPY"]   # the index hedge
+
+  [[agents.covenants]]
+  section = "4.02"
+  title = "Sector"
+  rule = "max_sector_pct"
+  limit = 30
+  exempt = ["SPY"]
+
+  [[agents.covenants]]
+  section = "4.03"
+  title = "Gross exposure (risk-adjusted)"
+  rule = "risk_scaled_gross"
+  ceiling = 150
+  floor = 60
+
+  [[agents.covenants]]
+  section = "5.01"
+  title = "Daily loss"
+  rule = "daily_loss_halt"
+  limit = 3
+
+  [[agents.covenants]]
+  section = "5.02"
+  title = "Drawdown"
+  rule = "drawdown_freeze"
+  limit = 20
+  hard = true
+
+  [[agents.covenants]]
+  section = "6.01"
+  title = "Large orders"
+  rule = "approval_above"
+  limit = 75000
+  exempt = ["SPY"]   # the index hedge resizes daily; it reduces market risk
+
+  [[agents.covenants]]
+  section = "7.01"
+  title = "Pace"
+  rule = "max_orders_per_hour"
+  limit = 60

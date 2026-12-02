@@ -1,0 +1,10 @@
+var/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
+.env
+.indenture_update.tar.gz

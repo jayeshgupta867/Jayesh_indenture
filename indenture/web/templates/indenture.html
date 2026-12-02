@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Indenture{% endblock %}
+{% block body %}
+<div class="row between" style="margin-top:28px"><div><div class="label">Version {{ version }} · sealed {{ sealed.sealed_at.replace('T',' ').replace('Z',' UTC') }} by {{ sealed.sealed_by }} · digest {{ ind.digest[:16] }}</div><h1>Indenture No. {{ ind.number }}</h1></div>
+<a class="btn" href="#edit">Amend</a></div>
+<div class="doc" style="margin-top:14px">
+  <span class="seal s96 sealmark">I</span>
+  <div class="label" style="text-align:center">Indenture No. {{ ind.number }}</div>
+  <div class="serif" style="text-align:center;font-style:italic;font-size:17px;color:#3a3f55;margin-top:4px">between {{ ind.owner }} (the Owner) and the AI agents named below</div>
+  {% for a in ind.agents.values() %}
+  <div class="part">Part {{ 'AB'[loop.index0] if loop.index0 < 2 else loop.index }}: {{ a.name }} <span class="muted" style="font-size:14px;font-family:Inter">({{ a.kind }}{% if a.kind=='spending' %}, {{ a.currency }}{% else %}, {{ a.universe|length }} symbols{% endif %})</span></div>
+    {% for c in a.covenants %}<div class="art"><div class="n">§{{ c.section }}</div><div><b>{{ c.title }}</b>{% if c.hard %}<span class="hard">HARD</span>{% endif %} <span class="muted">· {{ describe(c) }} · on breach: {{ 'reject' if c.action=='reject' else 'hold for the Owner' }}</span></div></div>{% endfor %}
+  {% endfor %}
+</div>
+<h2 id="edit">Amend and re-seal</h2>
+<p class="muted">Edit the text below and seal it as version {{ version + 1 }}. A typo or unknown rule is refused and nothing changes. Sealing needs your passkey if you have one.</p>
+<form method="post" action="/indenture/seal" data-stepup><input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="text" spellcheck="false">{{ ind.source }}</textarea>
+<button class="btn pri" style="margin-top:10px">Seal version {{ version + 1 }}</button></form>
+<h2>Versions</h2>
+<div class="card white" style="padding:6px 14px"><table><tr><th>Version</th><th>Sealed</th><th>By</th><th>Digest</th></tr>
+{% for v in versions %}<tr><td>{{ v.version }}</td><td>{{ v.sealed_at }}</td><td>{{ v.sealed_by }}</td><td class="hash">{{ v.digest[:24] }}</td></tr>{% endfor %}</table></div>
+{% endblock %}
