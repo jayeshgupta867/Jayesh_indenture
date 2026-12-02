@@ -10,3 +10,15 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
       - run: python scripts/run_redteam.py
+  deploy:
+    # Redeploy the hosted demo once the tests pass on main. Needs the repository secret
+    # RENDER_DEPLOY_HOOK (Render → service → Settings → Deploy Hook); without it this does nothing.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the Render deploy
+        env: {HOOK: "${{ secrets.RENDER_DEPLOY_HOOK }}"}
+        run: |
+          if [ -z "$HOOK" ]; then echo "No RENDER_DEPLOY_HOOK secret: skipping"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered"
