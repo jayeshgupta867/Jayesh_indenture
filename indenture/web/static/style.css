@@ -106,3 +106,29 @@ input.fld.changed{border-bottom-color:#B07A12;background:#FFF6DE}
 details.advanced{margin-top:22px}
 details.advanced summary{cursor:pointer;color:#3a3f55;font-weight:600}
 @media (max-width:720px){.amend-row{grid-template-columns:44px 1fr}.amend-row .act{grid-column:2}}
+
+/* payment methods */
+.wallet{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:12px}
+.paycard{aspect-ratio:1.586;border-radius:16px;padding:20px 22px;color:#F6F1E6;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 10px 24px rgba(14,21,40,.18);background:linear-gradient(135deg,#1B2A4E,#0E1528 70%)}
+.paycard.pc-mastercard{background:linear-gradient(135deg,#7A2E22,#2B1410 75%)}
+.paycard.pc-american-express{background:linear-gradient(135deg,#2E6B66,#123432 75%)}
+.paycard.pc-paypal{background:linear-gradient(135deg,#1F4FA0,#0F2650 75%)}
+.pc-brand{font-family:"Crimson Text",Georgia,serif;font-size:22px;font-weight:600;letter-spacing:.5px}
+.pc-default{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;background:#E9C46A;color:#2B2108;border-radius:999px;padding:3px 9px}
+.pc-number{font-family:"SF Mono",Menlo,monospace;font-size:18px;letter-spacing:2px}
+.pc-nick{font-weight:600;font-size:15px}
+.pc-meta{font-size:12px;opacity:.8;margin-top:2px}
+.pc-sim{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.5px;opacity:.6}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
+.seg label{cursor:pointer}
+.seg input{display:none}
+.seg span{display:block;padding:9px 16px;font-size:14px;border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:none}
+.seg input:checked+span{background:var(--ink);color:#fff}
+label.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3a3f55}
+label.fl[hidden]{display:none}
+.pm-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px}
+.pm-actions form{display:inline}
+.linkbtn{background:none;border:none;padding:0;font:600 13px Inter,-apple-system,sans-serif;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn.red{color:var(--red)}

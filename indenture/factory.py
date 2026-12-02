@@ -53,6 +53,11 @@ def setup(gw: Gateway, owners: Owners, settings: Settings, email: str, name: str
         f = indenture_file or (settings.indenture_dir / "001.toml")
         gw.seal(open(f).read(), by="init", base=settings.indenture_dir)
     owners.ensure(email, name)
+    for aid, terms in gw.indenture.agents.items():
+        if terms.kind == "spending" and not gw.methods.list(aid):
+            # the built-in simulated card becomes the agent's first (default) payment method
+            gw.add_payment_method(aid, by="init", kind="debit", brand="Visa", last4=getattr(gw.card, "last4", "4821"),
+                                  nickname="Everyday card")
     return [f"INDENTURE_TOKEN_{aid.upper()}={gw.register_agent(aid, by='init')}" for aid in gw.indenture.agents]
 
 

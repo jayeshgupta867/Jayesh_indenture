@@ -12,7 +12,7 @@
 <pre class="code">curl -X POST {{ origin }}/v1/payments -H "Authorization: Bearer $INDENTURE_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"payee":"FreshMart","amount":64.20,"currency":"EUR","category":"groceries","reason":"weekly shop"}'</pre>
-<p>Fields: <code>payee</code>, <code>amount</code>, <code>currency</code>, <code>category</code>, optional <code>payee_account</code> (IBAN, for invoices), <code>reason</code>, <code>reference</code>, and <code>message</code>: the text the agent acted on (an email or invoice), which Indenture scans for scam signals.</p></div>
+<p>Fields: <code>payee</code>, <code>amount</code>, <code>currency</code>, <code>category</code>, optional <code>payee_account</code> (IBAN, for invoices), <code>reason</code>, <code>reference</code>, and <code>message</code>: the text the agent acted on (an email or invoice), which Indenture scans for scam signals. Optional <code>method</code>: the id of one of the Owner's payment methods (from the Payments page); without it the agent pays with the default. A method the Owner did not allow is rejected; a method's own limit holds the payment for the Owner.</p></div>
 <div class="card" style="margin-top:14px"><h3>GET /v1/requests/&lt;id&gt; · GET /v1/messages · GET /v1/health</h3>
 <p>Check a request's status, read what the Owner decided (for example a retry permit: <i>"The Owner approved this exact purchase. You may retry it once before the deadline."</i>), and check the gateway is up.</p></div>
 <div class="card" style="margin-top:14px"><h3>Python client</h3>

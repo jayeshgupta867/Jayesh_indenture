@@ -24,11 +24,13 @@ class SimCard:
         self.charges: list[dict] = []
         self._ids = itertools.count(1)
 
-    def charge(self, p: PaymentRequest) -> dict:
+    def charge(self, p: PaymentRequest, via: str | None = None) -> dict:
+        """`via` names the Owner's payment method used (e.g. "Visa debit •••• 4821"); every method
+        is simulated here, and the kill switch freezes them all at once."""
         if self.frozen:
             raise CardDeclined("card is frozen")
         c = {"auth_id": f"auth-{next(self._ids)}", "payee": p.payee, "amount": round(p.amount, 2),
-             "currency": p.currency, "card": f"•••• {self.last4}"}
+             "currency": p.currency, "card": via or f"•••• {self.last4}"}
         self.charges.append(c)
         return c
 

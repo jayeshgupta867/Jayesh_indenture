@@ -33,6 +33,7 @@ from .core import ledger
 from .core.engine import evaluate
 from .core.models import (Breach, Decision, OrderRequest, PaymentRequest, PortfolioState,
                           SpendState, Verdict)
+from .payments.methods import MethodError, PaymentMethods
 from .payments.simcard import CardDeclined
 
 SCHEMA = """
@@ -83,6 +84,7 @@ class Gateway:
         self.conn.executescript(SCHEMA)
         ledger.init(self.conn)
         self.broker, self.card, self.clock = broker, card, clock
+        self.methods = PaymentMethods(self.conn, self.clock)
         self.risk = risk or (lambda: {"multiplier": 1.0, "note": ""})
         self.lock = threading.RLock()
         self.base = base            # folder that relative paths in the indenture (universe_file) refer to
@@ -214,7 +216,7 @@ class Gateway:
             terms = self.indenture.terms(agent_id)
             permit = self._matching_permit(agent_id, pay)
             waive = set(json.loads(permit["waive"])) if permit else set()
-            dec = evaluate(terms, pay, self.spend_state(agent_id), waive=waive)
+            dec = self._evaluate_payment(agent_id, terms, pay, waive)
             if permit and dec.verdict == Verdict.APPROVED:
                 dec.notes.append(f"retry permitted by the Owner (permit {permit['id'][:8]})")
                 self.conn.execute("UPDATE permits SET used_at=? WHERE id=?", (_iso(self.clock()), permit["id"]))
@@ -226,9 +228,77 @@ class Gateway:
             status = "held" if dec.verdict == Verdict.HELD else "rejected"
             return self._record(agent_id, "payment", pay, dec, status, None)
 
+    # ---------------------------------------------------------------- payment methods
+    def _method_for(self, agent_id: str, pay: PaymentRequest):
+        return self.methods.get(pay.method, agent=agent_id) if pay.method else self.methods.default(agent_id)
+
+    def _method_breaches(self, agent_id: str, pay: PaymentRequest) -> list[Breach]:
+        """The Owner's payment-method settings, checked next to the indenture. An agent with no
+        methods set up pays with the built-in card (as before)."""
+        if not self.methods.list(agent_id):
+            return []
+        m = self._method_for(agent_id, pay)
+        if m is None:
+            what = f"payment method {pay.method!r}" if pay.method else "a payment method (none is the default)"
+            return [Breach("PM", "payment_method", f"{what} is not one the Owner allowed for this agent",
+                           "reject", hard=True)]
+        if m.max_per_purchase and pay.amount > m.max_per_purchase + 1e-9:
+            return [Breach("PM", "method_limit", f"{pay.amount:,.2f} {pay.currency} is above the "
+                           f"{m.max_per_purchase:,.0f} {m.currency} limit on {m.title}", "hold")]
+        return []
+
+    def _evaluate_payment(self, agent_id, terms, pay: PaymentRequest, waive: set) -> Decision:
+        dec = evaluate(terms, pay, self.spend_state(agent_id), waive=waive)
+        extra = self._method_breaches(agent_id, pay)
+        if self.methods.list(agent_id) and not extra:
+            dec.passed.append("PM")
+        for b in extra:
+            if b.section in waive and not b.hard:
+                dec.waived.append(b.section)
+            else:
+                dec.breaches.append(b)
+        if extra:
+            dec.verdict = (Verdict.REJECTED if any(b.action == "reject" for b in dec.breaches) else
+                           Verdict.HELD if dec.breaches else Verdict.APPROVED)
+        return dec
+
+    def add_payment_method(self, agent_id: str, by: str, make_default=False, **fields):
+        with self.lock:
+            terms = self.indenture.terms(agent_id)
+            if terms.kind != "spending":
+                raise GatewayError("payment methods are for spending agents")
+            try:
+                m = self.methods.add(agent_id, terms.currency, by, make_default=make_default, **fields)
+            except MethodError as e:
+                raise GatewayError(str(e)) from None
+            self._log("PAYMENT_METHOD_ADDED", agent_id, {"method": m.id, "label": m.label, "nickname": m.nickname,
+                                                         "limit": m.max_per_purchase, "default": m.is_default, "by": by})
+            return m
+
+    def remove_payment_method(self, method_id: str, by: str):
+        with self.lock:
+            try:
+                m = self.methods.remove(method_id)
+            except MethodError as e:
+                raise GatewayError(str(e)) from None
+            self._log("PAYMENT_METHOD_REMOVED", m.agent, {"method": m.id, "label": m.label, "by": by})
+            return m
+
+    def make_default_method(self, method_id: str, by: str):
+        with self.lock:
+            try:
+                m = self.methods.make_default(method_id)
+            except MethodError as e:
+                raise GatewayError(str(e)) from None
+            self._log("PAYMENT_METHOD_DEFAULT", m.agent, {"method": m.id, "label": m.label, "by": by})
+            return m
+
     def _execute_payment(self, agent_id, pay, dec, rid, kind="PAYMENT_EXECUTED", by=None) -> dict:
+        m = self._method_for(agent_id, pay)
         try:
-            res = self.card.charge(pay)
+            res = self.card.charge(pay, via=m.label if m else None)
+            if m:
+                res["method"] = m.id
         except CardDeclined as e:
             dec.notes.append(f"card refused: {e}")
             return self._record(agent_id, "payment", pay, dec, "failed", None, rid=rid)
@@ -382,7 +452,7 @@ class Gateway:
             dec = evaluate(terms, order, state, waive=set(waive))
         else:
             pay = PaymentRequest(**req["body"])
-            dec = evaluate(terms, pay, self.spend_state(aid), waive=set(waive))
+            dec = self._evaluate_payment(aid, terms, pay, set(waive))
         if dec.verdict == Verdict.HELD:
             # Clauses that only ask for the Owner's approval are satisfied: the Owner is acting now.
             dec.waived += [b.section for b in dec.breaches]

@@ -281,6 +281,13 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         gw.pending()   # expire stale holds first
         r = gw.get_request(r["id"])
         r["what"] = _what(r)
+        if r["kind"] == "payment":
+            mid = r["body"].get("method")
+            m = gw.methods.get(mid, include_removed=True) if mid else None
+            if m:
+                r["body"]["method"] = m.label
+            if r.get("result"):
+                r["result"].pop("method", None)
         return render(request, "request.html", nav="requests", r=r)
 
     @owner_route(sensitive=True)
@@ -368,6 +375,39 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         flash(request, "ok", "Agent unfrozen.")
         return RedirectResponse("/agents", 303)
 
+    # ------------------------------------------------------------------ payment methods
+    @owner_route
+    async def payments_page(request: Request):
+        ind = gw.indenture
+        spenders = [{"id": a.id, "name": a.name, "currency": a.currency,
+                     "methods": [m.to_dict() for m in gw.methods.list(a.id)]}
+                    for a in ind.agents.values() if a.kind == "spending"]
+        from ..payments.methods import BRANDS, KINDS
+        return render(request, "payments.html", nav="payments", spenders=spenders, kinds=KINDS, brands=BRANDS)
+
+    @owner_route(sensitive=True)
+    async def payment_add(request: Request):
+        f = request.state.form
+        m = gw.add_payment_method(f.get("agent", ""), by=request.state.owner["email"],
+                                  make_default=f.get("default") == "1", kind=f.get("kind", ""),
+                                  brand=f.get("brand", ""), last4=f.get("last4", ""), email=f.get("email", ""),
+                                  nickname=f.get("nickname", ""), max_per_purchase=f.get("limit", ""))
+        flash(request, "ok", f"Added {m.label}{' as the default' if m.is_default else ''}. "
+                             f"The agent can now pay with it; the indenture still applies to every payment.")
+        return RedirectResponse("/payments", 303)
+
+    @owner_route
+    async def payment_remove(request: Request):
+        m = gw.remove_payment_method(request.path_params["mid"], by=request.state.owner["email"])
+        flash(request, "ok", f"Removed {m.label}. The agent can no longer pay with it.")
+        return RedirectResponse("/payments", 303)
+
+    @owner_route
+    async def payment_default(request: Request):
+        m = gw.make_default_method(request.path_params["mid"], by=request.state.owner["email"])
+        flash(request, "ok", f"{m.label} is now the default.")
+        return RedirectResponse("/payments", 303)
+
     @owner_route
     async def kill_page(request: Request):
         return render(request, "kill.html", nav="kill")
@@ -437,7 +477,7 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         p = PaymentRequest(payee=str(b["payee"]), amount=float(b["amount"]), currency=str(b["currency"]),
                            category=str(b.get("category", "")), payee_account=b.get("payee_account"),
                            reason=str(b.get("reason", ""))[:500], reference=str(b.get("reference", ""))[:100],
-                           message=str(b.get("message", ""))[:5000])
+                           message=str(b.get("message", ""))[:5000], method=str(b.get("method") or "")[:40])
         return JSONResponse(public(gw.request_payment(aid, p)))
 
     @api
@@ -479,6 +519,9 @@ def create_app(gw: Gateway, owners: Owners, settings) -> Starlette:
         Route("/agents", agents_page), Route("/agents/{aid}/token", issue_token, methods=["POST"]),
         Route("/agents/{aid}/freeze", freeze_agent, methods=["POST"]),
         Route("/agents/{aid}/unfreeze", unfreeze_agent, methods=["POST"]),
+        Route("/payments", payments_page), Route("/payments/add", payment_add, methods=["POST"]),
+        Route("/payments/{mid}/remove", payment_remove, methods=["POST"]),
+        Route("/payments/{mid}/default", payment_default, methods=["POST"]),
         Route("/kill", kill_page), Route("/kill", kill, methods=["POST"]), Route("/unkill", unkill, methods=["POST"]),
         Route("/ledger", ledger_page), Route("/ledger.jsonl", ledger_export), Route("/docs", docs),
         Route("/v1/health", health), Route("/v1/orders", api_order, methods=["POST"]),

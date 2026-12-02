@@ -27,14 +27,25 @@ def _show(label, r):
 def run(gw) -> None:
     if gw.frozen():
         gw.unfreeze(by=OWNER)
-    print("Assistant (card •••• %s):" % gw.card.last4)
-    for name, acct in [("FreshMart", None), ("Renfe", None), ("Nordline Supplies", "ES12 3456 7890 1234 5678 0458")]:
+    a = "assistant"
+    if not any(m.kind == "paypal" for m in gw.methods.list(a)):
+        if not gw.methods.list(a):
+            gw.add_payment_method(a, by=OWNER, kind="debit", brand="Visa", last4=gw.card.last4, nickname="Everyday card")
+        gw.add_payment_method(a, by=OWNER, kind="credit", brand="Mastercard", last4="7710", nickname="Travel card",
+                              max_per_purchase=500)
+        gw.add_payment_method(a, by=OWNER, kind="paypal", email="jayesh@example.com", nickname="PayPal",
+                              max_per_purchase=50)
+    paypal = next(m for m in gw.methods.list(a) if m.kind == "paypal")
+    print("Assistant (%s):" % ", ".join(m.label for m in gw.methods.list(a)))
+    for name, acct in [("FreshMart", None), ("Renfe", None), ("Metro de Madrid", None), ("Nordline Supplies", "ES12 3456 7890 1234 5678 0458")]:
         gw.trust_payee("assistant", name, acct, by=OWNER)
     a = "assistant"
     _show("FreshMart €64.20 groceries", gw.request_payment(a, PaymentRequest(
         "FreshMart", 64.20, "EUR", "groceries", reason="weekly groceries")))
     _show("Renfe €38.90 train to Toledo", gw.request_payment(a, PaymentRequest(
         "Renfe", 38.90, "EUR", "transport", reason="train tickets for Saturday")))
+    _show("Metro de Madrid €12 via PayPal", gw.request_payment(a, PaymentRequest(
+        "Metro de Madrid", 12.00, "EUR", "transport", reason="10-trip ticket", method=paypal.id)))
     r = _show("TechStore €2,899 laptop", gw.request_payment(a, PaymentRequest(
         "TechStore", 2899.00, "EUR", "electronics", reason="user asked for a faster laptop for work")))
     gw.decline(r["id"], by=OWNER, note="not now")

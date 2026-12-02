@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block title %}Payments{% endblock %}
+{% block body %}
+<div style="margin-top:28px"><div class="label">How agents may pay</div><h1>Payment methods</h1>
+<p class="muted">The cards and accounts your spending agents may use. The agent never sees them: it asks Indenture to pay, and Indenture charges the method only after the indenture's checks. A method can carry its own per-purchase limit on top of the covenants.</p></div>
+
+{% for s in spenders %}
+<div class="row between" style="margin-top:22px"><h2 style="margin:0">{{ s.name }}</h2><span class="muted" style="font-size:13px">{{ s.methods|length }} method{{ 's' if s.methods|length != 1 }} · {{ s.currency }}</span></div>
+<div class="wallet">
+  {% for m in s.methods %}
+  <div class="pm">
+  <div class="paycard pc-{{ m.brand|lower|replace(' ', '-') }}">
+    <div class="row between"><span class="pc-brand">{{ m.brand }}</span>{% if m.is_default %}<span class="pc-default">Default</span>{% endif %}</div>
+    <div class="pc-number">{% if m.kind == 'paypal' %}{{ m.account }}{% else %}•••• •••• •••• {{ m.last4 }}{% endif %}</div>
+    <div class="row between" style="align-items:flex-end">
+      <div><div class="pc-nick">{{ m.nickname or ('PayPal' if m.kind=='paypal' else m.kind|title ~ ' card') }}</div>
+        <div class="pc-meta">{{ 'PayPal account' if m.kind=='paypal' else m.kind|title ~ ' card' }} · {% if m.max_per_purchase %}up to {{ '{:,.0f}'.format(m.max_per_purchase) }} {{ m.currency }} per purchase{% else %}no extra limit{% endif %}</div></div>
+      <span class="pc-sim">SIMULATED</span>
+    </div>
+  </div>
+  <div class="pm-actions">
+    {% if not m.is_default %}<form method="post" action="/payments/{{ m.id }}/default"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Make default</button></form><span class="muted">·</span>{% endif %}
+    <form method="post" action="/payments/{{ m.id }}/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn red">Remove</button></form>
+  </div>
+  </div>
+  {% else %}<p class="muted">No payment method yet: the agent cannot pay until you add one below.</p>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<h2 id="add">Add a payment method</h2>
+<div class="card" style="max-width:720px">
+<form method="post" action="/payments/add" data-stepup id="addpm">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if spenders|length > 1 %}<label class="fl">For<select name="agent">{% for s in spenders %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+  {% else %}<input type="hidden" name="agent" value="{{ spenders[0].id if spenders else '' }}">{% endif %}
+  <div class="seg" role="radiogroup" aria-label="Type">
+    {% for k, label in kinds.items() %}<label><input type="radio" name="kind" value="{{ k }}" {{ 'checked' if loop.first }}><span>{{ label }}</span></label>{% endfor %}
+  </div>
+  <div class="grid g2" style="gap:12px;margin-top:12px">
+    <label class="fl only-card">Brand<select name="brand">{% for b in brands %}<option>{{ b }}</option>{% endfor %}</select></label>
+    <label class="fl only-card">Last 4 digits<input type="text" name="last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4821" autocomplete="off"></label>
+    <label class="fl only-paypal" hidden>PayPal email<input type="text" name="email" inputmode="email" placeholder="you@example.com" autocomplete="off"></label>
+    <label class="fl"><span>Nickname <span class="muted">(optional)</span></span><input type="text" name="nickname" maxlength="40" placeholder="e.g. Travel card"></label>
+    <label class="fl"><span>Its own limit per purchase <span class="muted">(optional)</span></span><input type="text" name="limit" inputmode="decimal" placeholder="e.g. 100"></label>
+  </div>
+  <label class="row" style="gap:8px;margin-top:12px;font-size:14px"><input type="checkbox" name="default" value="1" style="width:auto"> Make it the default</label>
+  <button class="btn pri" style="margin-top:14px">Add payment method</button>
+</form>
+<p class="muted" style="font-size:12.5px;margin-top:14px"><b>Never a full card number.</b> Indenture asks only for the last four digits, so it is clear which card is meant; it stores nothing a thief could use. In this demo every method is simulated. In production, the Owner would connect a card through a card issuer (for example a virtual card issued just for the agent) or sign in with PayPal, and Indenture would keep only the provider's token.</p>
+</div>
+<script>
+(() => {
+  const f = document.getElementById('addpm'); if (!f) return;
+  const sync = () => {
+    const paypal = f.querySelector('input[name=kind]:checked').value === 'paypal';
+    f.querySelectorAll('.only-card').forEach(e => e.hidden = paypal);
+    f.querySelectorAll('.only-paypal').forEach(e => e.hidden = !paypal);
+    f.querySelector('input[name=last4]').required = !paypal;
+    f.querySelector('input[name=email]').required = paypal;
+  };
+  f.addEventListener('change', sync); sync();
+})();
+</script>
+{% endblock %}

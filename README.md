@@ -18,6 +18,10 @@ email. Indenture sits between the agents and the money:
   assistant **retry one purchase**.
 - A **risk model** forecasts market volatility every day and can only **tighten** the trading
   agent's exposure limit in turbulent markets, never loosen it.
+- **Payment methods**: the Owner chooses which cards or PayPal account each spending agent may
+  use (last four digits only, never a full card number), sets a default and an optional
+  per-method limit. A method the Owner did not allow is rejected outright. In this project every
+  method is simulated; in production a card issuer's or PayPal's token would sit behind each one.
 - A **kill switch** freezes every agent, and a **hash-chained ledger** records every request,
   decision and Owner action so the trail is tamper-evident.
 
@@ -173,7 +177,7 @@ Every number above is in `results/` (`tables.md`, `test.csv`, `summary.json`, fi
 | `indenture/gateway.py` | Requests, execution, holds, overrides, retry permits, kill switch |
 | `indenture/web/` | The web app (Starlette, server-rendered) and the agent API |
 | `indenture/auth/` | Passkeys (WebAuthn, ES256), magic links, optional Google sign-in |
-| `indenture/brokers/`, `payments/` | Simulated broker and card, Alpaca adapter, fund book view |
+| `indenture/brokers/`, `payments/` | Simulated broker, card and payment methods, Alpaca adapter, fund book view |
 | `indentures/` | The indenture documents and the trading universe |
 | `integrations/` | The fund agent behind Indenture (backtest and live) |
 | `research/` | Data, features, forecasting models, backtests, metrics, red team |
@@ -181,7 +185,7 @@ Every number above is in `results/` (`tables.md`, `test.csv`, `summary.json`, fi
 | `live/` | Today's risk forecast for the hosted demo (updated by the daily workflow) |
 | `render.yaml`, `Dockerfile` | Hosting: one-click Render blueprint and the container image |
 | `results/` | Every output used in the manuscript |
-| `tests/` | Unit, integration, passkey, red-team, broker-adapter and demo-mode tests |
+| `tests/` | Unit, integration, passkey, red-team, broker-adapter, payment-method and demo-mode tests |
 
 ## Limitations
 

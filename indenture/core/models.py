@@ -64,6 +64,7 @@ class PaymentRequest:
     reason: str = ""                # the agent's stated reason
     reference: str = ""             # invoice number or order reference
     message: str = ""               # source text the agent acted on (email, invoice), scanned for red flags
+    method: str = ""                # payment method id the agent asks to use; "" = the agent's default
 
     @property
     def payee_key(self) -> str:

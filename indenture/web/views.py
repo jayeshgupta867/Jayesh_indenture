@@ -108,6 +108,10 @@ def dashboard(gw, owner) -> dict:
             a["h"] = trading_headroom(gw, t) if t.kind == "trading" else spending_headroom(gw, t)
         except Exception as e:  # noqa: BLE001  (broker unreachable etc.)
             a["h"] = {"nav": 0, "n_positions": 0, "day_pct": 0, "bars": [], "currency": "", "error": str(e)}
+        if t.kind == "spending":
+            ms = gw.methods.list(t.id)
+            d = next((m for m in ms if m.is_default), None)
+            a["pay"] = {"default": d.label if d else f"Card •••• {getattr(gw.card, 'last4', '----')}", "n": len(ms)}
         cards.append(a)
     risk = gw.risk() or {}
     risk = {"multiplier": 1.0, "status": "no forecast yet: fixed limits apply"} | risk

@@ -37,10 +37,11 @@ class Indenture:
                                                       "limit_price": limit_price, "reason": reason})
 
     def pay(self, payee: str, amount: float, currency: str, category: str = "", payee_account: str | None = None,
-            reason: str = "", reference: str = "", message: str = "") -> dict:
+            reason: str = "", reference: str = "", message: str = "", method: str = "") -> dict:
         return self._call("POST", "/v1/payments", json={
             "payee": payee, "amount": amount, "currency": currency, "category": category,
-            "payee_account": payee_account, "reason": reason, "reference": reference, "message": message})
+            "payee_account": payee_account, "reason": reason, "reference": reference, "message": message,
+            "method": method})
 
     def request(self, request_id: str) -> dict:
         return self._call("GET", f"/v1/requests/{request_id}")

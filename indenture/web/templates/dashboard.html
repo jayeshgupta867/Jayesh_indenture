@@ -17,7 +17,7 @@
       <div class="muted" style="font-size:13px">NAV <b style="color:var(--ink)">${{ '{:,.0f}'.format(a.h.nav) }}</b> · {{ a.h.n_positions }} positions · today {{ '{:+.2f}'.format(a.h.day_pct) }}%</div>
       {% for b in a.h.bars %}{{ bar(b.label, b.value, b.limit, b.text) }}{% endfor %}
     {% else %}
-      <div class="muted" style="font-size:13px">Card •••• {{ card_last4 }} · {{ a.h.currency }}</div>
+      <div class="muted" style="font-size:13px">Pays with {{ a.pay.default }}{% if a.pay.n > 1 %} · <a href="/payments">{{ a.pay.n }} payment methods</a>{% endif %} · {{ a.h.currency }}</div>
       {% for b in a.h.bars %}{{ bar(b.label, b.value, b.limit, b.text) }}{% endfor %}
     {% endif %}
   </div>
