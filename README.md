@@ -42,11 +42,11 @@ Indenture.
 ```mermaid
 flowchart LR
     A["AI agents<br/>shopping assistant, fund committee"] -- "request only" --> I{"Indenture<br/>checks every covenant"}
+    R["Daily risk model"] -. "can only tighten limits" .-> I
     I -- "allowed" --> M["Card, PayPal, broker<br/>(only Indenture holds the keys)"]
     I -- "held" --> O["Owner<br/>approve, decline, override once"]
     O -- "approved" --> M
-    I -- "rejected, with the clause it broke" --> A
-    R["Daily risk model"] -. "can only tighten limits" .-> I
+    I -- "rejected" --> X["Refusal to the agent,<br/>citing the clause it broke"]
     I --> L[("Hash-chained ledger")]
 ```
 
@@ -275,4 +275,3 @@ python -m pytest -q                # the test suite
 ---
 
 Built by Jayesh Gupta, Master in Finance (Global Markets & Asset Management), IE University.
-Questions and ideas are welcome as issues.
