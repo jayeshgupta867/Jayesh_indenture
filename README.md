@@ -2,7 +2,7 @@
 
 Scoped, revocable authority for AI agents: what they can spend, trade and pay.
 
-**Write-up:** [Indenture: Capstone Manuscript](https://claude.ai/artifact/Ug8NxBsbGLZdY66ZnUGaCV) · **Live demo:** [indenture-j0un.onrender.com](https://indenture-j0un.onrender.com) (click *Enter the live demo*).
+**Write-up:** [Indenture: Capstone Manuscript (PDF)](docs/Indenture_Capstone_Manuscript.pdf) · **Live demo:** [indenture-j0un.onrender.com](https://indenture-j0un.onrender.com) (click *Enter the live demo*).
 The money is simulated. It runs on Render's free plan, so if nobody has visited for a while the
 first load takes about a minute.
 
@@ -225,7 +225,7 @@ All of these numbers are in `results/` (`tables.md`, `test.csv`, `summary.json` 
 
 ### Reproducing it
 
-Every number, table and figure in the [manuscript](https://claude.ai/artifact/Ug8NxBsbGLZdY66ZnUGaCV) comes from these steps. Seeds are fixed, and the
+Every number, table and figure in the [manuscript](docs/Indenture_Capstone_Manuscript.pdf) comes from these steps. Seeds are fixed, and the
 whole run takes about an hour and a half on a laptop.
 
 ```bash
