@@ -237,9 +237,10 @@ python scripts/make_report.py      # results/tables.md and results/figures/
 python -m pytest -q                # the test suite
 ```
 
-`data/meta.json` records the download date, source and SHA-256 checksum of every data file
-(`research.data.verify_checksums()`). The backtest imports the fund repository unchanged from
-`FUND_REPO` (a sibling folder by default). The study used fund commit `4933e41`.
+`data/meta.json` records the source and download date of the data, with a SHA-256 checksum for each
+file; `research.data.verify_checksums()` checks the files against those checksums. The backtest imports
+the fund repository unchanged from `FUND_REPO` (a sibling folder by default), and the study used fund
+commit `4933e41`.
 
 ## Repository
 
