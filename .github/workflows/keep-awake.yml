@@ -1,0 +1,21 @@
+name: keep-awake
+
+# Render's free plan puts the demo to sleep after 15 idle minutes.
+# A visit every 10 minutes keeps it awake (GitHub may run schedules a few minutes late).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Visit the hosted demo
+        run: |
+          # A sleeping service takes about a minute to wake, so allow up to two minutes.
+          # Never fail the job: a missed visit should not send an alert every ten minutes.
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 \
+            https://indenture-j0un.onrender.com/v1/health || true)
+          echo "Health check returned HTTP ${code:-none}"
