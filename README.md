@@ -232,6 +232,7 @@ whole run takes about an hour and a half on a laptop.
 python scripts/fetch_data.py       # once: Yahoo prices 2009–2025 for the fund's 104 stocks, SPY and VIX (already in data/)
 python scripts/run_forecasts.py    # walk-forward volatility forecasts: EWMA, GARCH, HAR, HAR-X, gradient boosting, neural net
 python scripts/run_backtests.py    # validation 2012–2017 (choose settings), test 2018–2025 (all variants)
+python scripts/error_analysis.py   # returns by forecast-volatility quintile (Table 3 of the manuscript)
 python scripts/run_redteam.py      # 20 attacks on the gateway, with mutation checks
 python scripts/make_report.py      # results/tables.md and results/figures/
 python -m pytest -q                # the test suite
