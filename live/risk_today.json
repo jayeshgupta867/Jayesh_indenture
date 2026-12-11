@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "model": "gradient boosting",
-  "forecast_vol": 0.1941,
-  "target_vol": 0.1214,
-  "multiplier": 0.6253,
+  "forecast_vol": 0.2244,
+  "target_vol": 0.1215,
+  "multiplier": 0.5414,
   "horizon_days": 5,
   "drivers": [
-    "VIX 20.7",
-    "5-day realized vol 13%",
-    "22-day realized vol 26%",
-    "S&P 500 drawdown -7.0%"
+    "VIX 26.2",
+    "5-day realized vol 25%",
+    "22-day realized vol 27%",
+    "S&P 500 drawdown -9.7%"
   ]
 }
