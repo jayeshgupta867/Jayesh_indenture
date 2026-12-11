@@ -276,4 +276,4 @@ commit `4933e41`.
 
 ---
 
-Built by Jayesh Gupta, Master in Finance (Global Markets & Asset Management), IE University.
+Built by Jayesh Gupta, Master in Finance (Asset Management), IE University.
