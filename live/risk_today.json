@@ -1,9 +1,9 @@
 {
   "as_of": "2026-12-21",
   "model": "gradient boosting",
-  "forecast_vol": 0.13,
+  "forecast_vol": 0.127,
   "target_vol": 0.1219,
-  "multiplier": 0.9381,
+  "multiplier": 0.9602,
   "horizon_days": 5,
   "drivers": [
     "VIX 17.0",
