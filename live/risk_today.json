@@ -1,7 +1,7 @@
 {
   "as_of": "2026-12-24",
   "model": "gradient boosting",
-  "forecast_vol": 0.1143,
+  "forecast_vol": 0.1139,
   "target_vol": 0.1225,
   "multiplier": 1.0,
   "horizon_days": 5,
